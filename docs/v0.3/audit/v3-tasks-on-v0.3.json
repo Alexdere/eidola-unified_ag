@@ -1,0 +1,151 @@
+{
+ "file": "dist/eidola-base-v0.3-dev.html",
+ "version": "0.3.0-dev",
+ "results": [
+  {
+   "id": "C1",
+   "title": "(3 + 4) × 2 = 14, typed straight in",
+   "version": "0.3.0-dev",
+   "status": "succeeded",
+   "friction": [
+    "`lit` is typed on the omnibar; the same thing is a click on the port dot (v03.mjs), not scripted here"
+   ],
+   "missing": [],
+   "result": "two operators, three numbers typed onto their ports: no number panes on the surface",
+   "steps": [
+    "add",
+    "mul",
+    "lit add1.a 3",
+    "lit add1.b 4",
+    "add1 > mul1.a",
+    "lit mul1.b 2",
+    "step",
+    "step",
+    "step"
+   ],
+   "stepCount": 9,
+   "panesInGraph": 5,
+   "panes": 2
+  },
+  {
+   "id": "C2",
+   "title": "fetch a JSON answer, pull out the temperature, see a failure as a value",
+   "version": "0.3.0-dev",
+   "status": "succeeded",
+   "friction": [
+    "the answer arrives on the doors' own poll (about a second), so a stopped room needs a moment; a fixture server must send CORS headers, as any real source must"
+   ],
+   "missing": [],
+   "result": "get → parse json → get path, three library units and three wires; a second get shows an HTTP error as data (err, status) a graph can branch on; the interval is config",
+   "steps": [
+    "get http://127.0.0.1:32881/w.json every 60",
+    "jparse",
+    "jget temp",
+    "get1 > jparse1.s",
+    "jparse1 > jget1.x",
+    "get http://127.0.0.1:32881/bad"
+   ],
+   "stepCount": 6,
+   "panesInGraph": 4,
+   "panes": 4
+  },
+  {
+   "id": "C3",
+   "title": "an RSS source, only the items about rust, ranked newest-and-boosted first",
+   "version": "0.3.0-dev",
+   "status": "succeeded",
+   "friction": [
+    "FOUND BY THIS RUN, then fixed: `inspect feedfilter1` ignored its argument and opened whatever pane was focused, so the first config went onto the wrong pane (silently); it now focuses the pane it names (v03.mjs check 8)",
+    "config of a unit is set in the inspector as JSON; the omnibar cannot take an object after the verb (`feedfilter {\"include\":[…]}` is accepted as a pane but the object is not applied)",
+    "the same pipeline is one chip (`omnifeed`) plus a tab in the kit, where the config is a form"
+   ],
+   "missing": [],
+   "result": "get → feed items → feed filter → feed rank, four library units; the filter and the ranker are ordinary units whose config (and bodies) you can open and change",
+   "steps": [
+    "get http://127.0.0.1:32881/feed.xml every 60",
+    "feedparse",
+    "feedfilter",
+    "feedrank",
+    "get1 > feedparse1.s",
+    "feedparse1 > feedfilter1.xs",
+    "feedfilter1 > feedrank1.xs",
+    "inspect feedfilter1",
+    "set feedfilter1's config in the inspector to {\"include\":[\"rust\"]}",
+    "inspect feedrank1",
+    "set feedrank1's config in the inspector to {\"recency\":10,\"halfLifeHours\":3,\"boost\":{\"async\":2}}",
+    "step",
+    "step",
+    "step",
+    "step"
+   ],
+   "stepCount": 15,
+   "panesInGraph": 4,
+   "panes": 4
+  },
+  {
+   "id": "C4",
+   "title": "keep notes: type, save to a table, read them back after a reload",
+   "version": "0.3.0-dev",
+   "status": "succeeded",
+   "friction": [
+    "local only: a remote database is a labelled stub (read-only GET); no sync between browsers"
+   ],
+   "missing": [],
+   "result": "send → save to table `notes`; a table unit reads it back; rows survive a reload because they live in the browser's IndexedDB behind a door",
+   "steps": [
+    "send",
+    "dbput notes",
+    "dbtable notes",
+    "send1 > dbput1.row",
+    "type \"first note\" in send1's field, Enter",
+    "step",
+    "step",
+    "type \"second note\" in send1's field, Enter",
+    "step",
+    "step"
+   ],
+   "stepCount": 10,
+   "panesInGraph": 3,
+   "panes": 3
+  },
+  {
+   "id": "C5",
+   "title": "paste a CSV and some JSON onto the field",
+   "version": "0.3.0-dev",
+   "status": "succeeded",
+   "friction": [
+    "the paste goes in as a constant: to work on the rows you still wire it to units (where, sort, take)"
+   ],
+   "missing": [],
+   "result": "each paste becomes the right ordinary pane (grid, json rows, note) holding the parsed value",
+   "steps": [
+    "paste a CSV",
+    "paste JSON",
+    "paste words"
+   ],
+   "stepCount": 3,
+   "panesInGraph": 3,
+   "panes": 3
+  },
+  {
+   "id": "C6",
+   "title": "show a web page beside the field without leaving",
+   "version": "0.3.0-dev",
+   "status": "succeeded",
+   "friction": [
+    "many sites forbid framing and many refuse cross-origin reads: the page shows blank or an error, and the reader needs a proxy template in that case"
+   ],
+   "missing": [],
+   "result": "a pasted address is a page chip: a sandboxed live frame (if the site allows framing) and a reader view read through the fetch door, whose text is an output port",
+   "steps": [
+    "paste a url"
+   ],
+   "stepCount": 1,
+   "panesInGraph": 1,
+   "panes": 1
+  }
+ ],
+ "errors": [
+  "C: Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+ ]
+}

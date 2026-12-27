@@ -1,0 +1,15 @@
+ok real Python → real Ruby → display
+OUT Doubled squares: 2, 8, 18, 32, 50 RUNTIMES python: ready · ruby: ready
+ok changed input recomputes pipeline
+ok reset runtimes then recompute
+ok home demo builds an editable polyglot assembly in the bare field
+ok uncached worker call commits neither clock nor delay memory while waiting
+ok delay memory appends exactly once per committed logical tick
+ok Python clock/import access refused
+ok Ruby clock/constants refused
+ok Ruby implicit randomness refused
+ok undeclared outputs refused
+ok nonfinite JSON refused
+ok integers outside JSON/core safe range refused
+policy results {"badPython":{"error":"ValueError: pure Python: forbidden syntax Import"},"badRuby":{"error":"eval:1:in 'block in <main>': pure Ruby: forbidden token Time (RuntimeError)"},"implicitRuby":{"error":"eval:1:in 'block in <main>': pure Ruby: forbidden method rand (RuntimeError)"},"badPort":{"error":"worker returned an undeclared output port"},"nonfinite":{"error":"ValueError: Out of range float values are not JSON compliant: nan"},"bigInt":{"error":"return a JSON object of finite values (safe integers) keyed by output port"}}
+12/12 real runtime checks

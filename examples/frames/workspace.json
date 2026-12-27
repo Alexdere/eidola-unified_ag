@@ -1,0 +1,61 @@
+{
+ "@": "workspace/1",
+ "units": {
+  "kC": {
+   "prim": "core.const",
+   "frames": {
+    "out": "temp.c"
+   }
+  },
+  "negK": {
+   "prim": "core.neg",
+   "frames": {
+    "a": "temp.k"
+   }
+  },
+  "negF": {
+   "prim": "core.neg",
+   "frames": {
+    "a": "temp.f"
+   }
+  }
+ },
+ "root": {
+  "panes": {
+   "boiling": {
+    "unit": "kC",
+    "config": {
+     "d": "4059000000000000"
+    }
+   },
+   "in_kelvin": {
+    "unit": "negK"
+   },
+   "in_fahrenheit": {
+    "unit": "negF"
+   }
+  },
+  "wires": [
+   [
+    [
+     "boiling",
+     "out"
+    ],
+    [
+     "in_kelvin",
+     "a"
+    ]
+   ],
+   [
+    [
+     "boiling",
+     "out"
+    ],
+    [
+     "in_fahrenheit",
+     "a"
+    ]
+   ]
+  ]
+ }
+}

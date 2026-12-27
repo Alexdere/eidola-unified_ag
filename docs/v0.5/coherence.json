@@ -1,0 +1,70 @@
+[
+  {
+    "surface": "field",
+    "note": "numbers, add, a literal, a button into a running total, text",
+    "panes": 6,
+    "endpoints": 7,
+    "control": [
+      "tick +0: values differ at total1#out"
+    ],
+    "buildError": null,
+    "pageErrors": [],
+    "ticks": 6,
+    "graph": "a24cb0eec1eabf6cf95149af673691dfaa83a4a8dcd8f1acc52a6109e66e96e1",
+    "session": "identical (strict: σ hash per tick)",
+    "dumpBox": "identical (strict: σ hash per tick)",
+    "offline": false
+  },
+  {
+    "surface": "kit",
+    "note": "kit primes (note, counter chip, slider), a url page chip, the feed tab with a source added, a board press, the make tab's offline unit",
+    "panes": 6,
+    "endpoints": 36,
+    "buildError": null,
+    "pageErrors": [],
+    "ticks": 6,
+    "graph": "5cbf301ea987b0a31419fb465ae70a578817a9dfbcda64bde7825747fc5f4c1c",
+    "session": "values identical; tick drift +3: t36→t40 +4: t37→t41 +5: t38→t42",
+    "dumpBox": "values identical; tick drift +1: t34→t38 +2: t35→t39 +3: t36→t40 +4: t37→t41 +5: t38→t42",
+    "offline": false
+  },
+  {
+    "surface": "council",
+    "note": "the council suite installed from home and run on its first example (mock models, offline)",
+    "panes": 4,
+    "endpoints": 41,
+    "buildError": null,
+    "pageErrors": [],
+    "ticks": 6,
+    "graph": "5388f6f779722f2c7f6a2ad72ac18198a7dacea16038034411a9cda94a40b434",
+    "session": "values identical; tick drift +0: t54→t55 +1: t55→t56 +2: t56→t57 +3: t57→t58 +4: t58→t59 +5: t59→t60",
+    "dumpBox": "values identical; tick drift +0: t54→t55 +1: t55→t56 +2: t56→t57 +3: t57→t58 +4: t58→t59 +5: t59→t60",
+    "offline": false
+  },
+  {
+    "surface": "chrome",
+    "note": "the Chrome extension builder, background.js edited (alarms), manifest fixed, exported once",
+    "panes": 9,
+    "endpoints": 21,
+    "buildError": null,
+    "pageErrors": [],
+    "ticks": 6,
+    "graph": "f190dee76a71caa470a8a80ee4c92226451a4dccc5ae7d6d50d62e3d0a390a46",
+    "session": "identical (strict: σ hash per tick)",
+    "dumpBox": "identical (strict: σ hash per tick)",
+    "offline": false
+  },
+  {
+    "surface": "polyglot",
+    "note": "Python → Ruby → display (runtimes need the network: offline here)",
+    "panes": 3,
+    "endpoints": 0,
+    "buildError": null,
+    "pageErrors": [],
+    "ticks": 6,
+    "graph": "79f426b173b7894f6df5fad3613116192ed7fac3f4821b8aeb79e7375dd91395",
+    "session": "identical (strict: σ hash per tick)",
+    "dumpBox": "identical (strict: σ hash per tick)",
+    "offline": true
+  }
+]

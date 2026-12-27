@@ -1,0 +1,125 @@
+{
+  "pass": 22,
+  "fail": 0,
+  "results": [
+    {
+      "ok": true,
+      "m": "creator chrome opens its own view with the creator bar",
+      "extra": "9 boxes"
+    },
+    {
+      "ok": true,
+      "m": "files, manifest, check, bundle and export are boxes on the field",
+      "extra": "{\"bg\":\"cxfile1\",\"man\":\"cxmanifest1\",\"ck\":\"cxcheck1\",\"bd\":\"cxbundle1\",\"ex\":\"cxexport1\"}"
+    },
+    {
+      "ok": true,
+      "m": "the starter passes its check",
+      "extra": "{\"@\":\"check/1\",\"ok\":true,\"problems\":[],\"files\":5}"
+    },
+    {
+      "ok": true,
+      "m": "manifest lines toggle is chrome: fewer wires drawn, same graph hash",
+      "extra": "4 vs 10 drawn"
+    },
+    {
+      "ok": true,
+      "m": "focus mode on a file box edits the file's text",
+      "extra": "filetext"
+    },
+    {
+      "ok": true,
+      "m": "using chrome.alarms without the permission turns the check red",
+      "extra": "uses chrome.alarms but \"alarms\" is not in permissions"
+    },
+    {
+      "ok": true,
+      "m": "the wire into the check is red, the check pane is flagged, the bar says why",
+      "extra": "2 red wire(s)"
+    },
+    {
+      "ok": true,
+      "m": "the file edit is content: the graph hash moved",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "m": "focus mode on the manifest edits its declared fields as JSON",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "m": "declaring \"alarms\" in the manifest makes the check pass again",
+      "extra": "[]"
+    },
+    {
+      "ok": true,
+      "m": "undo / redo walk the check red → green",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "m": "pressing export makes the browser download a file",
+      "extra": "eidola-hello.zip"
+    },
+    {
+      "ok": true,
+      "m": "the zip unpacks to exactly the folder the bundle shows",
+      "extra": "background.js, content.js, manifest.json, options.html, popup.html, popup.js"
+    },
+    {
+      "ok": true,
+      "m": "manifest.json is MV3 and carries the fix",
+      "extra": "[\"storage\",\"alarms\"]"
+    },
+    {
+      "ok": true,
+      "m": "background.js in the zip is the edited file",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "m": "a second press downloads again, and the same graph gives byte-identical zip bytes",
+      "extra": "byte-identical"
+    },
+    {
+      "ok": true,
+      "m": "no page errors",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "m": "Chromium loads the exported folder and registers its service worker",
+      "extra": "chrome-extension://cfmlhamcnojpldemeddgnanaafiokfec/background.js"
+    },
+    {
+      "ok": true,
+      "m": "the edited worker ran: its alarm exists (the permission the check asked for is granted)",
+      "extra": "[\"tick\"]"
+    },
+    {
+      "ok": true,
+      "m": "the popup reads what the worker stored (storage permission works)",
+      "extra": "\"hello from the field\""
+    },
+    {
+      "ok": true,
+      "m": "the content script runs on a matching page",
+      "extra": "\"content script ran\""
+    },
+    {
+      "ok": true,
+      "m": "the options page opens",
+      "extra": ""
+    }
+  ],
+  "loaded": {
+    "extId": "cfmlhamcnojpldemeddgnanaafiokfec",
+    "alarms": [
+      "tick"
+    ],
+    "msg": "hello from the field",
+    "mark": "content script ran"
+  },
+  "zip": "/tmp/eidola-cx-O03Bj5/eidola-hello.zip"
+}

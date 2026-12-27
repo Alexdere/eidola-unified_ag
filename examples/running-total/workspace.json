@@ -1,0 +1,136 @@
+{
+ "@": "workspace/1",
+ "units": {
+  "core.source": {
+   "prim": "core.source"
+  },
+  "core.sum": {
+   "prim": "core.sum"
+  },
+  "core.gt": {
+   "prim": "core.gt"
+  },
+  "core.const": {
+   "prim": "core.const"
+  },
+  "core.print": {
+   "prim": "core.print"
+  },
+  "running_total": {
+   "container": {
+    "ports": [
+     [
+      "x",
+      "in",
+      "num",
+      null
+     ],
+     [
+      "total",
+      "out",
+      "num",
+      null
+     ]
+    ],
+    "graph": {
+     "panes": {
+      "acc": {
+       "unit": "core.sum",
+       "mem": "acc",
+       "config": {
+        "d": "0000000000000000"
+       }
+      }
+     },
+     "wires": [
+      [
+       [
+        "@in",
+        "x"
+       ],
+       [
+        "acc",
+        "x"
+       ]
+      ],
+      [
+       [
+        "acc",
+        "out"
+       ],
+       [
+        "@out",
+        "total"
+       ]
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "root": {
+  "panes": {
+   "reading": {
+    "unit": "core.source"
+   },
+   "total": {
+    "unit": "running_total"
+   },
+   "limit": {
+    "unit": "core.const",
+    "config": {
+     "d": "4024000000000000"
+    }
+   },
+   "over": {
+    "unit": "core.gt"
+   },
+   "alarm": {
+    "unit": "core.print",
+    "pinned": true
+   }
+  },
+  "wires": [
+   [
+    [
+     "reading",
+     "out"
+    ],
+    [
+     "total",
+     "x"
+    ]
+   ],
+   [
+    [
+     "total",
+     "total"
+    ],
+    [
+     "over",
+     "a"
+    ]
+   ],
+   [
+    [
+     "limit",
+     "out"
+    ],
+    [
+     "over",
+     "b"
+    ]
+   ],
+   [
+    [
+     "over",
+     "out"
+    ],
+    [
+     "alarm",
+     "x"
+    ]
+   ]
+  ]
+ }
+}

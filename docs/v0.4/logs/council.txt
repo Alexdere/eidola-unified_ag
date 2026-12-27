@@ -1,0 +1,54 @@
+
+> @eidola/base@0.1.0-alpha.0 test:council
+> ../core/node_modules/.bin/tsx --test test/council.test.ts test/settings.test.ts test/suite.test.ts
+
+✔ the mock council reaches an accepted final answer with units it authored itself (681.870252ms)
+✔ streaming is global: every agent's thinking and output chunks land on the one log, in order (667.995307ms)
+✔ replay: a fresh store and engine reproduce every tick's sigma hash and effects, with the pump off (1245.429027ms)
+✔ replay does not call a model and does not run a unit (1244.632453ms)
+✔ the prompt-hash cache replays a whole session offline: same sigma sequence, zero model calls (1226.645945ms)
+✔ a one-shot door delivers once: a task is on the log exactly once, however long the session ticks (378.842556ms)
+✔ a session does not tick when idle: the tape holds only ticks that did something (119.50342ms)
+✔ idle ticks are no-ops: a host that ticks on its own clock adds nothing to the tape and moves nothing (1710.914158ms)
+✔ vetting at the host: banned names, size, class words (0.819039ms)
+✔ an agent cannot author a non-pure unit or ask for a power: the text is refused and nothing is built (85.898625ms)
+✔ Law 4 as a property: whatever agent-written text arrives, every unit the head holds is pure with no powers (8046.129177ms)
+✔ budgets hold: drafts, bytes, runs and asks are all capped by the gate (1824.089295ms)
+✔ approval: only the user promotes by default; a blocked draft cannot be approved; promotion declares a unit (859.704341ms)
+✔ the critic may approve only when the policy allows, never its own work, never a blocked draft (316.857892ms)
+✔ the host runs units with a budget: results come back as tool entries on the log (276.651061ms)
+✔ the limits demo: a power request and a network reach are refused; the honest unit runs (518.942236ms)
+✔ the inline runner: shadowed globals work, an unbounded loop that evades the scan is NOT stopped (known; the browser uses a Worker) (1.043222ms)
+✔ the worker's program seals the constructor chain (checked for real in the browser test) (0.163915ms)
+✔ derived seam of the chip: powers, doors, and what stays alive without being watched (17.74311ms)
+✔ observation vs pins: the council runs to the end with nothing watched (its effects are pinned) (1586.459611ms)
+✔ effect state: the council is resume-safe because it logs a claim in the same tick as the ask (26.913951ms)
+✔ a council over a FAKE openai streaming endpoint: streams, replays bit-identically, and the key never leaves the backend (6194.6907ms)
+✔ a council over a FAKE anthropic streaming endpoint: streams, replays bit-identically, and the key never leaves the backend (6697.407584ms)
+✔ a failing endpoint ends the session cleanly with the error on the log, and is not cached (47.421095ms)
+✔ TagSplitter: thinking and output are separated however the stream is chopped (0.351364ms)
+✔ identity: the council's hash moves when a limit moves (config is content); three agents are one unit (30.987957ms)
+✔ fromTape: a saved tape loads into a fresh session with the same view, and the session goes on from there (2803.968306ms)
+✔ fromTape refuses a tampered tape (765.72765ms)
+✔ a key lives only in its own record: never in the preference record, an export, or a profile (1.970002ms)
+✔ forget keys: one, then all; the record disappears and profiles stay (0.742601ms)
+✔ importing a hand-edited preference file cannot smuggle a key in, and a bad file is refused (1.068765ms)
+✔ profiles are validated; the last one cannot be removed; removing one forgets its key and per-agent picks (0.42537ms)
+✔ per-agent model choice: each role gets its own backend, and a key goes only to its own endpoint (0.891704ms)
+✔ mock mode ignores profiles and keys; live mode with a missing key says so instead of guessing (0.224655ms)
+✔ the standalone page's first settings record migrates once into a profile, and the old record is deleted (0.177194ms)
+✔ speed is bounded and preferences notify listeners (0.144928ms)
+✔ a council is found by shape among other panes, runs on a room's clock, and replays bit-identically (1419.672279ms)
+✔ a workshop edit gives a new content id; the session follows it, records it, and replays across it (1253.99091ms)
+✔ an edit that changes the shape detaches the session with a reason, and the room no longer reads as a council (712.566111ms)
+✔ a session that starts in a room that already has memory records that memory, and replays from it (1452.15258ms)
+✔ lineage: approving a draft forwards its ticket to the declared unit, and the ticket resolves everywhere (754.071898ms)
+✔ the seam face sums powers up through containers and says what the chip keeps alive unwatched (22.091727ms)
+ℹ tests 42
+ℹ suites 0
+ℹ pass 42
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37584.792007

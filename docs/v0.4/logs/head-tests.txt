@@ -1,0 +1,638 @@
+
+> @eidola/base@0.1.0-alpha.0 test
+> node verify-all.mjs && node regress.mjs && node tour.mjs && node audit.mjs && npm run units && node v02.mjs && node v03.mjs && node kit.mjs && node resize-repro.mjs && node v04.mjs
+
+  ok  verify   14 ok
+  ok  verify2  9 ok
+  ok  verify3  16 ok
+  ok  verify4  11 ok
+  ok  verify5  7 ok
+  ok  verify6  12 ok
+  ok  verify7  13 ok
+  ok  verify8  11 ok
+
+verify: all green (93 checks)
+eidola-base
+  ok  descend (free view) shows the interior panes
+  ok  …with the source's value inside (number1 = 20)
+  ok  …and the computed value inside (add1 = 42)
+  ok  up returns to the surface
+  ok  descend hands the draft its real inputs (inner add = 11)
+  ok  typing into an author port name types there
+  ok  …the omnibar did not steal the letters
+  ok  …and Backspace did not delete the focused pane
+  ok  Escape in the field still closes the panel
+  ok  base keeps a foreign session aside instead of overwriting it
+  ok  …and opens its content
+eidola-base · horizon review
+  ok  pasting a number makes a number pane
+  ok  "concat" still makes a join
+  ok  "sum" still makes a total
+  ok  "delay" still makes a last
+  ok  "hist" still makes a history
+  ok  "if" still makes a pick
+  ok  "print" still makes a log
+  ok  no suggested verb is unknown (100 suggested)
+  ok  a renamed pane keeps its name inside the container
+  ok  up out of a draft leaves it a draft
+  ok  …with no lineage pointing at a draft ticket
+  ok  declare from inside seals it on the way out
+  ok  a new pane reusing a deleted name starts clean
+  ok  …and undoing the delete brings the name back
+  ok  undo of a wrap restores panes and values
+  ok  a refused edit inside a draft leaves root undo alone
+  ok  clicking a value opens an editor that keeps focus
+  ok  a number field refuses “abc” and keeps 5
+  ok  …and takes 12
+  ok  a word with an x in it is not read as a break
+  ok  after a reload the surviving draft is still called container2 (container2)
+  ok  ai in an empty room builds the assembly without freezing (6 panes)
+  ok  one typed question asks the model once, not on every tick (1 call)
+  ok  an answer fed back into its own prompt stops itself (2 more calls)
+  ok  …and says why
+  ok  context does not describe its own prompt or the reply
+  ok  with eval forbidden, library bodies still compute (20 + 22)
+  ok  …and a new body is refused with the reason
+
+page errors: none
+
+regress: all green
+tour
+  ok  opens empty, and the hint offers the tour
+  ok  clicking it builds a view called tour and opens it
+  ok  the free view stays empty
+  ok  …and the hint does not show over the tour
+  ok  the tour has captions (five stations and the sky)
+  ok  ① 20 + 22 shows 42
+  ok  ③ fizzbuzz agrees with the clock it reads
+  ok  ④ 21 °C through the window is 69.8 °F
+  ok  ④ the converter is declared, not a draft
+  ok  ④ chip1 is the same unit as the converter
+  ok  ④ …with its own input: 100 °C is 212
+  ok  ④ the window is open and shows the interior live
+  ok  ④ the constants are content — 1.8 is inside the unit
+  ok  ② the always-counter is pinned, the other is not
+  ok  ⑤ the talking assembly is scoped to the converter
+  ok  fizzbuzz and c-to-f are in your library
+  ok  running, it asks nothing while “you” is empty
+  ok  switching views leaves the hash where it was
+  ok  out of view, the watched counter paused (one tick, on the way back)
+  ok  …and the pinned one kept counting (every tick)
+  ok  author opens fizzbuzz's own source
+  ok  tour again just opens it — nothing is built twice
+  ok  note adds a caption to this view
+  ok  …and the hash does not move
+  ok  note clear removes the captions here
+  ok  undo brings them back
+  ok  const 5 makes a constant that shows 5, held in config
+  ok  after a reload the tour is still there, captions and all
+  ok  …and still computes (chip1 212, 69.8 °F)
+  ok  one undo removes the whole tour
+  ok  …and tour builds it again
+  ok  typing in “you” with no key answers that a key is needed
+  ok  …without tripping the runaway guard
+  ok  in a narrow window the tour zooms out to fit
+  ok  with eval forbidden, the tour builds and its bodies compute
+
+page errors: none
+
+tour: all green
+smuggling
+  ok  the same structure hashes the same, however it was built
+  ok  two copies of one counter count separately, not each other's ticks
+  ok  …each in its own log
+  ok  wrapping a counter keeps its count (Closure: a level changes names, nothing else)
+  ok  a copy of a chip with a clock inside still ticks
+  ok  …because the clock's door is on its boundary (emit:clock)
+  ok  renaming the described container leaves the context's text alone
+  ok  making and switching views leaves an unscoped prompt alone
+  ok  the description names no labels, kinds or views
+bugs
+  ok  a wrapped assembly's context stays small (no runaway growth)
+  ok  …and a second assembly beside it does not hang the page
+  ok  a draft can be wrapped again
+  ok  …and declaring the outer one seals both
+  ok  fetch places a fetch pane (whatever the network says)
+  ok  inside a draft the clock is not stuck at 0
+  ok  undo after up restores the deleted pane with its value
+  ok  a deleted container's notes do not haunt the next one with its name
+  ok  zoom abc leaves zoom a number
+  ok  a name that is another pane's name is refused
+  ok  …and so is a label already in use
+  ok  a running total survives a reload
+  ok  …and the clock carries on from where it was
+  ok  reloading a room with a question in it does not ask it again
+  ok  wrap in one view shows the container in the other views that showed its panes
+  ok  const then one undo leaves nothing behind
+  ok  add with wires then one undo removes the add and its wires
+  ok  ai then one undo removes the whole assembly
+  ok  going in and out of a draft without changing it adds no undo step
+  ok  an old total body (memFold('sum')) still adds up
+second pass
+  ok  redo inside a draft is refused and the root stays whole
+  ok  undo after a load does not bring the old room back
+  ok  a wrapped reply's answer is not described back into the prompt
+  ok  a context whose target moved says so instead of widening to the surface
+  ok  a re-placed copy starts its count fresh
+  ok  …and undoing a delete brings the copy back with its count
+  ok  a reload while inside a draft keeps the draft's edits
+  ok  place, tick, undo, place again hashes like placing once
+  ok  tour, undo, tour hashes like the first tour
+  ok  inside a draft, a running total keeps counting
+inspect and dump (the workstation, folded in)
+  ok  view inspect shows every pane, the inspector and the hash
+  ok  …and it is only a view: the hash did not move
+  ok  dump shows a workspace/1 file
+  ok  …and loading it back gives the same graph
+
+page errors: none
+
+audit: all green
+
+> @eidola/base@0.1.0-alpha.0 units
+> ../core/node_modules/.bin/tsx test/units-v02.ts && ../core/node_modules/.bin/tsx test/units-v03.ts && ../core/node_modules/.bin/tsx test/units-kit.ts && ../core/node_modules/.bin/tsx test/polyglot-manifest.ts
+
+  ok  every id is unique
+  ok  the original 24 are untouched in front
+  ok  changed is a chip: a container with an interior and no powers of its own
+  ok  the 24 original units still hash exactly as at alpha-0.1 (identity is content)
+  ok  no unit shares an id with another (every body+boundary+powers is distinct)
+  ok  sample: takes y on a pulse
+  ok  sample: silent without a pulse
+  ok  sample: false is no pulse
+  ok  sample: 0 is a pulse (a press is anything present)
+  ok  differs: x vs a different prev
+  ok  differs: x equal prev is silent
+  ok  differs: first value (no prev) counts as a change
+  ok  changed: a held level is one change, at the first tick, with no lag
+  ok  changed: 3 3 3 5 5 7 gives 3 . . 5 . 7
+  ok  total after changed counts arrivals, not ticks (3+5+7)
+  ok  a held level re-added every tick (the old behaviour, still true of number → total)
+  ok  the same typing through changed: counted once each
+  ok  button: three presses over seven ticks is a total of 3
+  ok  button: absent on a tick with no press
+  ok  send: carries a string
+  ok  toggle: carries a bool
+  ok  slider: default range 0..100
+  ok  slider: clamps to max
+  ok  slider: honours min/max/step in config
+  ok  slider: below min
+  ok  slider: a non-number is nothing
+  ok  seconds: carries a number
+  ok  door powers are declared, not assumed
+  ok  every 3: a pulse the tick after t crosses 3, 6, 9 (a delay's one tick)
+  ok  every 1 s at an 80 ms tick still fires once a second (it detects crossing, not equality)
+  ok  after: false before
+  ok  after: true at and past
+  ok  after: default 1
+  ok  after: silent with no t
+  ok  gate: passes when c is true
+  ok  gate: silent when c is false
+  ok  gate: silent when c is absent
+  ok  gate: silent when x is absent
+  ok  select: by index
+  ok  select: by letter
+  ok  select: by bool
+  ok  select: out of range is silence
+  ok  select: the chosen one absent is silence
+  ok  select: k cannot select itself
+  ok  merge: first present
+  ok  merge: nothing present
+  ok  merge: ∅ (what a fresh last holds) is nothing yet
+  ok  select: a chosen ∅ is silence
+  ok  scan sum (default)
+  ok  scan sum: shows an arrival on the NEXT tick (a delay)
+  ok  scan count
+  ok  scan product
+  ok  scan min
+  ok  scan max
+  ok  scan mean
+  ok  scan mean of nothing is null
+  ok  scan last
+  ok  scan push
+  ok  scan toggle: the same thing twice takes it out
+  ok  scan concat
+  ok  scan: config {op, init}
+  ok  scan: an unknown op falls back to sum
+  ok  scan: r starts over
+  ok  scan: a reset with an arrival the same tick: reset wins
+  ok  trim
+  ok  trim: absent is silence
+  ok  upper
+  ok  lower
+  ok  split: on spaces by default
+  ok  split: on a separator
+  ok  split: empty string, no separator
+  ok  replace
+  ok  replace: no config leaves it
+  ok  replace: empty find leaves it
+  ok  format
+  ok  format: a missing hole is empty
+  ok  tonum
+  ok  tonum: not a number is silence
+  ok  tonum: empty is silence
+  ok  tonum: a number passes
+  ok  length: string
+  ok  length: list
+  ok  length: absent is silence
+  ok  nth: by input
+  ok  nth: negative from the end
+  ok  nth: config index when none wired
+  ok  nth: off the end is silence
+  ok  push
+  ok  push: no list starts one
+  ok  push: no x leaves the list
+  ok  sort: numbers as numbers
+  ok  sort: text as text
+  ok  reverse: list
+  ok  reverse: string
+  ok  joinlist: default
+  ok  joinlist: separator
+  ok  stats: n sum min max mean
+  ok  stats: empty list is n=0 sum=0 and silence otherwise
+  ok  every 2 → 2
+  ok  every with no number → nothing (a pane name, not a config)
+  ok  replace a b
+  ok  slider 0 10
+  ok  split ,
+  ok  every v0.2 body is in the precompiled bundle
+  ok  two rigs of one graph hash alike
+units-v02: all green (105 checks)
+  ok  the 24 original units still hash exactly as at alpha-0.1
+  ok  every unit, old and new, has its own id
+  ok  every library id is unique
+  ok  jparse: good text
+  ok  jparse: bad text says why on err, nothing on out
+  ok  jparse: a value that is already a value passes
+  ok  jget: dotted path
+  ok  jget: bracket index
+  ok  jget: negative index
+  ok  jget: wildcard maps over a list
+  ok  jget: nothing there is nothing said
+  ok  jstr: compact and pretty
+  ok  jkeys: of a record
+  ok  get: body on out, status on status
+  ok  get: an error keeps the last good body and says why on err
+  ok  get: silent until the host answers
+  ok  door powers are declared
+  ok  now: carries ms
+  ok  where: contains (case-insensitive)
+  ok  where: not
+  ok  where: gt on a number
+  ok  where: regex
+  ok  take: the first n
+  ok  concatl: end to end, deduped by key, absent lists skipped
+  ok  feedparse rss: two items
+  ok  feedparse rss: CDATA and markup stripped, entities decoded
+  ok  feedparse rss: source is the channel's title; time is ms
+  ok  feedparse rss: no guid falls back to the link
+  ok  feedparse atom: alternate link, id, time, configured source
+  ok  feedparse json feed
+  ok  feedparse: a mapped json api (seconds become ms)
+  ok  feedparse: html is not a feed, and says so
+  ok  feedfilter: include is any-of, exclude is none-of
+  ok  feedfilter: hideSources and maxAge
+  ok  feedfilter: reports how many it hid
+  ok  feedrank: recency alone is newest first
+  ok  feedrank: a boost word lifts an item, and the item says why
+  ok  feedrank: a source weight
+  ok  feedrank: no `now` ranks against the newest item (still deterministic)
+  ok  feedrank: the same input ranks the same twice
+  ok  readable: title, text without markup or scripts, links
+  ok  counter chip: two presses make 2 (the press lives inside the chip)
+  ok  todo chip: send twice takes it off
+  ok  omnifeed: one source answering gives a ranked list (others silent, nothing breaks)
+  ok  omnifeed: the chip is made of ordinary library units, open to the workshop
+  ok  dbput: emits a db/put/1 effect carrying table, key, value
+  ok  `get example.com every 60` configures
+  ok  `get https://x.y/z` is once
+  ok  page: get → readable: the words and the title
+  ok  readinglist: a send inside the chip reaches its pinned effect, keyed by the link
+units-v03: all green (50 checks)
+  ok  a proposal is found inside chatter
+  ok  not json is refused with a reason
+  ok  a banned word in the body is refused at the host
+  ok  an unbounded loop is refused
+  ok  no outputs is refused
+  ok  a bad port name is refused
+  ok  more than six ports is refused
+  ok  a body over 1000 characters is refused
+  ok  a chip of library units is accepted
+  ok  a chip naming a unit the library does not have is refused
+  ok  a wire to a port that does not exist is refused
+  ok  a wire from an input is refused
+  ok  a loop is refused (an agent's chip does not get to try one)
+  ok  more than twelve panes is refused
+  ok  the prompt carries the whole library catalog and the request
+  ok  a repair prompt carries the refusal
+  ok  offline “count the words in a text”: a pure leaf with no powers
+  ok  offline “count the words in a text”: runs on its sample to the expected answer
+  ok  offline “make it upper case”: a pure leaf with no powers
+  ok  offline “make it upper case”: runs on its sample to the expected answer
+  ok  offline “lower case”: a pure leaf with no powers
+  ok  offline “lower case”: runs on its sample to the expected answer
+  ok  offline “reverse a text”: a pure leaf with no powers
+  ok  offline “reverse a text”: runs on its sample to the expected answer
+  ok  offline “a slug”: a pure leaf with no powers
+  ok  offline “a slug”: runs on its sample to the expected answer
+  ok  offline “celsius to fahrenheit”: a pure leaf with no powers
+  ok  offline “celsius to fahrenheit”: runs on its sample to the expected answer
+  ok  offline “the host of a url”: a pure leaf with no powers
+  ok  offline “the host of a url”: runs on its sample to the expected answer
+  ok  offline “average of a list”: a pure leaf with no powers
+  ok  offline “average of a list”: runs on its sample to the expected answer
+  ok  offline “median of a list”: a pure leaf with no powers
+  ok  offline “median of a list”: runs on its sample to the expected answer
+  ok  offline “sum of a list”: a pure leaf with no powers
+  ok  offline “sum of a list”: runs on its sample to the expected answer
+  ok  offline “title case”: a pure leaf with no powers
+  ok  offline “title case”: runs on its sample to the expected answer
+  ok  offline “a counter that counts presses”: a container with the declared ports
+  ok  offline “a stopwatch”: a container with the declared ports
+  ok  offline “a todo list”: a container with the declared ports
+  ok  the offline author's answers are distinct
+  ok  a request it cannot do says so instead of guessing
+  ok  the same chip proposal twice is the same unit (identity is content)
+  ok  the omnifeed chip is found by shape
+  ok  …and a chip that is not one is not
+  ok  the reading list is found by shape
+  ok  its sources are read off its interior
+  ok  thirteen primes, each an existing library unit (or the page prompt, or the script author panel)
+  ok  the kit's suites
+  ok  a suite that is only a place (board, make) is always installed and adds nothing
+  ok  feed is installed exactly when the chip is there
+units-kit: all green (52 checks)
+ok pinned Python manifest accepted
+ok language identified from manifest
+ok pinned Ruby accepted
+ok language changes content identity
+ok source changes content identity
+ok unversioned runtime refused
+ok powers refused
+ok source class refused
+ok effect class refused
+ok oversize script refused
+ok over 16 ports refused
+ok dump/load preserves exact language/source/ports hash
+ok seam records pinned host runtime
+ok pure flag remains pure, not a novelty door
+polyglot manifest: 14/14 checks
+  ok  three presses in a stopped room total 3 (not 3 × ticks)
+  ok  …and stepping on does not add them again
+  ok  the button face counts presses
+  ok  …nor does running
+  ok  four presses inside one tick interval queue to a total of 4
+  ok  the session carries pending events (v0.3), and none once they are consumed
+  ok  nothing is left queued after the tick consumed it
+  ok  send then scan push keeps every send, repeats included
+  ok  …and stays three after more ticks
+  ok  the field empties after a send
+  ok  scan toggle: sending a thing twice takes it out (a todo list)
+  ok  number → changed → total counts arrivals: 3 + 5 + 10
+  ok  …and it stays 18 while the head runs
+  ok  changed is a chip: looking through shows a last and a differs
+  ok  the chip shows what it can do (mem powers) on its face
+  ok  stats shows all five outputs on its face
+  ok  n=3 sum=18 min=3 max=10 mean=6
+  ok  a list of strings reads as rows, one per item (all six, not four and “…”)
+  ok  switching lens leaves the hash alone
+  ok  the pane grew to fit its rows
+  ok  …and growth did not touch the hash
+  ok  a pane sized by hand is left alone
+  ok  a string with line breaks reads as a grid (monospace, lines kept)
+  ok  a list of lists reads as a grid
+  ok  seconds counts what the head ran (+2.8 s over 2.6 s of running)
+  ok  every 1 fired about once a second (3)
+  ok  every 1 put its config on the pane (content)
+  ok  after 2 is a level that turned true once seconds passed 2
+  ok  gate: silent while the toggle is off
+  ok  gate: passes once the toggle is on
+  ok  the toggle face says on
+  ok  slider range is config (content): slider 0 3
+  ok  select by slider position 2 gives the third
+  ok  merge: presses from two buttons are one stream
+  ok  sample: silent until pressed
+  ok  sample: takes y on the press tick
+  ok  sample: and is silent again after
+  ok  text → upper
+  ok  replace o 0 put its config on the pane
+  ok  `const c` runs (c is a value, not the start of a pane name)
+  ok  `format {a} s` runs with the config '{a} s' even though seconds1 starts with s
+  ok  `split ,` runs with config ','
+  ok  the fold template sets a delay, mem powers and two ports
+  ok  …and it declares as it stands
+  ok  the template fold sums what arrives (a number held 3 ticks = 4+4+4 read one behind)
+  ok  inspector notes flow with the page (not absolutely positioned)
+  ok  no inspector section overlaps the next
+  ok  every new library id works as an omnibar verb
+  ok  …and each placed a pane
+  ok  the library lists every unit (24 + 28 + 22 = 74)
+  ok  the chip is labelled as a chip in the library
+  ok  no page errors
+
+v02: all green (52 checks)
+  ok  the session carries the two queued presses
+  ok  after a reload at least the one the loading tick did not take is still queued, or already counted
+  ok  …and when the room ticks they total 2 — exactly what an unreloaded room gives
+  ok  control: the same without a reload gives the same total
+  ok  dump carries pending, clock and ms
+  ok  loading the dump restores the queue (the loading tick takes one, as any tick would)
+  ok  every port is a dot on the pane's edge
+  ok  dragging an output dot onto an input dot wires it (3 + 4)
+  ok  …as an ordinary wire in the graph
+  ok  dropping a wire on the pane body connects (it replaces a taken port after asking, or fills the free one)
+  ok  clicking an input dot opens a field
+  ok  5 and 6 typed onto a and b: add says 11, with no number panes on the surface
+  ok  the face shows the values on the ports
+  ok  they are real const panes and wires in the graph (content)
+  ok  changing a typed value changes the sum and the hash
+  ok  the workshop (systems) shows the literals as the const panes they are
+  ok  `lit add1.a` with no value takes it off again
+  ok  wiring over a typed value replaces it (no ghost const left behind)
+  ok  undo takes a typed literal back in one step
+  ok  a readable port name shows on the dot…
+  ok  …and does not move the hash (Law 8)
+  ok  `get url` fetches through the door (served from the fixture)
+  ok  status is a number on its own port
+  ok  get → parse json → get path reads the answer: [4,7]
+  ok  an HTTP error is an `err`, with the status, not an exception
+  ok  an unreachable origin says why on `err` (status 0)
+  ok  rss through get → feed items: 2 items, source from the channel
+  ok  a poll before the interval does not fetch again
+  ok  a forced refresh does
+  ok  the answer is carried in the session's inputs (replay)
+  ok  a folded (unobserved) get does not fetch
+  ok  `now` is journalled to the minute
+  ok  rows written through the db/put/1 effect read back through the table door
+  ok  the omnifeed chip is made of 11 units you can see through the glass
+  ok  double-clicking a part's name opens its config
+  ok  applying it changes that part's config inside the chip
+  ok  …and the chip is a new unit (content), with the same look
+  ok  ＋ adds a unit inside the chip
+  ok  × takes one out
+  ok  a number added inside a chip can be typed into through the glass
+  ok  …and holds it
+  ok  `inspect add1` inspects add1 even though mul1 was the last made
+  ok  `inspect nothere` says so rather than guessing
+  ok  no page errors (a refused fixture request is logged by the browser, not an error of the page)
+
+v03: all green (44 checks)
+— version
+  ok  eidolaVersion is 0.4.0-dev
+— the kit: frame, tabs, primes
+  ok  the empty field offers the kit
+  ok  the kit's frame is on
+  ok  the wordmark says so
+  ok  tabs: field, feed, board, make, workshop in that order
+  ok  the kit bar shows thirteen primes and a url field
+  ok  opening the kit added no content
+  ok  primes place ordinary panes (note, counter chip, slider)
+  ok  the note holds what was typed
+  ok  a url in the kit bar opens a page chip
+  ok  …which read the page through the fetch door
+  ok  the script prime opens the author panel on an empty pane
+  ok  …and undo takes the empty pane back (the field is as it was)
+— the Feed tab
+  ok  opening the Feed tab installed the omnifeed chip in the room
+  ok  the surface is shown
+  ok  the feed shows items from the answering sources
+  ok  newest, boosted-by-recency first: Rust 2.0 on top
+  ok  the failing source shows its error, not a crash
+  ok  a source added from the tab joins the feed
+  ok  …as an edit to the chip's interior (4 get/parse pairs now)
+  ok  an exclude filter removes the gossip
+  ok  the filtered count is shown
+  ok  a boost word re-ranks: CRDTs jumps to the top
+  ok  each item says why it is where it is
+  ok  rewriting the ranking body changes the order (oldest first)
+  ok  a body that does not compile is refused with a reason
+  ok  opening an item shows a reader drawer
+  ok  save installs the reading list chip and writes a row
+  ok  the saved tab lists it
+— the Board tab
+  ok  the board shows the room's chips and sources as cards (counter, slider, reading list)
+  ok  …and not the feed chip
+  ok  the counter card has a press control
+  ok  pressing twice on the board counts two
+  ok  dive shows the chip's interior as rows
+  ok  the workshop link leaves the tab and focuses the chip in the field
+— the Make tab (offline author)
+  ok  the tab says the author is offline when no model is configured
+  ok  the offline author proposes a pure unit
+  ok  …and has already run it on its sample in the sandbox
+  ok  an edited body is vetted and re-run
+  ok  a banned body is refused at the host
+  ok  Add puts one ordinary pure unit with no powers in the room
+  ok  a chip request proposes a chip of library units
+  ok  …and adding it makes a container
+  ok  a request the offline author cannot do says what it can
+— the Make tab (a model, through a fixture)
+  ok  with a live profile the tab names it
+  ok  the first reply was refused by the host (not JSON) and the agent was asked again
+  ok  …and its unit ran on its sample
+— paste anything (kit bar & field)
+  ok  a bare address becomes a page chip too
+— paste anything: what each kind of thing becomes
+  ok  plain words → a note
+  ok  a number → a number
+  ok  json → a constant, json lens
+  ok  …held as the parsed value
+  ok  a list of records → json
+  ok  …shown as rows
+  ok  csv → a grid
+  ok  …numbers parsed, grid lens
+  ok  rss xml → a constant wired to feed items
+  ok  …the feed parser is in the field
+  ok  an image address → an image pane
+  ok  …with the image lens
+  ok  a page address → a page chip
+  ok  a page chip shows its live frame
+  ok  …and its words, one click away
+  ok  a pasted image file becomes an image pane (data held in the pane — content)
+  ok  a paste is an ordinary edit: the room's hash moved
+— look-through sizing (a chip with many parts opens big enough)
+  ok  the look-through window of the 11-part omnifeed is sized to its parts (three columns), not the default pane
+— kit off
+  ok  the frame is gone
+  ok  …and nothing it made was removed
+  ok  tabs are back to their own names
+  ok  it comes back on
+  ok  the kit survives a reload (it is part of the room's presentation)
+  ok  no page errors
+72/72 kit checks
+start {
+  const1: { w: 176, h: 244 },
+  number1: { w: 176, h: 103 },
+  stats1: { w: 176, h: 183 }
+}
+0 {
+  const1: { w: 176, h: 244 },
+  number1: { w: 176, h: 103 },
+  stats1: { w: 176, h: 183 }
+}
+1 {
+  const1: { w: 176, h: 244 },
+  number1: { w: 176, h: 103 },
+  stats1: { w: 176, h: 183 }
+}
+2 {
+  const1: { w: 176, h: 244 },
+  number1: { w: 176, h: 103 },
+  stats1: { w: 176, h: 183 }
+}
+3 {
+  const1: { w: 176, h: 244 },
+  number1: { w: 176, h: 103 },
+  stats1: { w: 176, h: 183 }
+}
+4 {
+  const1: { w: 176, h: 244 },
+  number1: { w: 176, h: 103 },
+  stats1: { w: 176, h: 183 }
+}
+5 {
+  const1: { w: 176, h: 244 },
+  number1: { w: 176, h: 103 },
+  stats1: { w: 176, h: 183 }
+}
+6 {
+  const1: { w: 176, h: 244 },
+  number1: { w: 176, h: 103 },
+  stats1: { w: 176, h: 183 }
+}
+7 {
+  const1: { w: 176, h: 244 },
+  number1: { w: 176, h: 103 },
+  stats1: { w: 176, h: 183 }
+}
+resize: 12 click/render/refresh cycles stable; own-content grows/shrinks independently; manual size stable; presentation hash unchanged
+ok version
+ok home offers script without the kit
+ok base field has discoverable tools
+ok toolbar buttons keep native Tab navigation
+ok library open/close does not change hash
+ok library restores automatic split expansion
+ok base script button creates an ordinary empty pane
+ok editor click keeps focus, not a marquee
+ok typing in editor leaves graph untouched
+ok paste belongs to editor, not field
+ok double-click selects editor text, not add menu
+ok cancel language replacement preserves script
+ok edited JS declares and runs
+ok author restores automatic split expansion
+ok double-click leaf opens its script
+ok opening script is presentation
+ok run label changes to pause
+ok pause label changes to run
+ok base wiring + literal works
+ok wire SVG stays attached after rendering
+ok workspace views preserve graph hash
+ok clicking active view does not tick
+ok field toolbar fits narrow width
+ok loading a worker does not advance head clock
+ok offline runtime is explicit
+ok runtime status banner is visible
+ok worker error does not consume a queued press
+ok reset pauses the room
+ok no unexpected page errors
+v04: 29/29 checks []

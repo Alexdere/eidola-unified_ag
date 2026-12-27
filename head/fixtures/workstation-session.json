@@ -1,0 +1,161 @@
+{
+ "@": "session/1",
+ "workspace": {
+  "@": "workspace/1",
+  "units": {
+   "unit:b4c03732652f1fd9472eac39daee801f414d9b9ca341f64e1f3d168771e25ae9": {
+    "prim": "core.source"
+   },
+   "unit:d4886d3540d382e9f76b54ee0ce9954c9d7286770fa62a066fc00dc5e0e210e6": {
+    "prim": "core.delay"
+   },
+   "unit:b76f2427595b34833081b1e1351f7ef8361d15ca8984639397f3e28d84840134": {
+    "prim": "core.add"
+   },
+   "unit:ed53823b7a3b38ca99887987ada3dabfa699426ea56bd5e0355337c3960e09d6": {
+    "prim": "core.const"
+   },
+   "unit:8a239540b2fe013a392746fe8350e05ecb50e2fb6d024c3da6c228751e9e5481": {
+    "prim": "core.mul"
+   }
+  },
+  "root": {
+   "panes": {
+    "step": {
+     "unit": "unit:b4c03732652f1fd9472eac39daee801f414d9b9ca341f64e1f3d168771e25ae9",
+     "config": {
+      "m": {
+       "widget": {
+        "s": "number"
+       }
+      }
+     },
+     "mem": null,
+     "pinned": false
+    },
+    "prev": {
+     "unit": "unit:d4886d3540d382e9f76b54ee0ce9954c9d7286770fa62a066fc00dc5e0e210e6",
+     "config": {
+      "d": "0000000000000000"
+     },
+     "mem": "counter",
+     "pinned": false
+    },
+    "total": {
+     "unit": "unit:b76f2427595b34833081b1e1351f7ef8361d15ca8984639397f3e28d84840134",
+     "config": null,
+     "mem": null,
+     "pinned": true
+    },
+    "two": {
+     "unit": "unit:ed53823b7a3b38ca99887987ada3dabfa699426ea56bd5e0355337c3960e09d6",
+     "config": {
+      "d": "4000000000000000"
+     },
+     "mem": null,
+     "pinned": false
+    },
+    "dbl": {
+     "unit": "unit:8a239540b2fe013a392746fe8350e05ecb50e2fb6d024c3da6c228751e9e5481",
+     "config": null,
+     "mem": null,
+     "pinned": false
+    }
+   },
+   "wires": [
+    [
+     [
+      "step",
+      "out"
+     ],
+     [
+      "total",
+      "b"
+     ]
+    ],
+    [
+     [
+      "prev",
+      "out"
+     ],
+     [
+      "total",
+      "a"
+     ]
+    ],
+    [
+     [
+      "total",
+      "out"
+     ],
+     [
+      "prev",
+      "x"
+     ]
+    ],
+    [
+     [
+      "total",
+      "out"
+     ],
+     [
+      "dbl",
+      "a"
+     ]
+    ],
+    [
+     [
+      "two",
+      "out"
+     ],
+     [
+      "dbl",
+      "b"
+     ]
+    ]
+   ]
+  }
+ },
+ "presentation": {
+  "@": "presentation/1",
+  "pos": {
+   "step": [
+    60,
+    60
+   ],
+   "prev": [
+    60,
+    210
+   ],
+   "total": [
+    300,
+    120
+   ],
+   "two": [
+    300,
+    300
+   ],
+   "dbl": [
+    540,
+    210
+   ]
+  },
+  "paneLabel": {
+   "total": "running total",
+   "dbl": "×2"
+  },
+  "unitLabel": {},
+  "collapsed": {},
+  "pan": [
+   0,
+   0
+  ],
+  "zoom": 1
+ },
+ "inputs": {
+  "step": {
+   "d": "3ff0000000000000"
+  }
+ },
+ "lineage": {}
+}

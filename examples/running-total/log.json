@@ -1,0 +1,52 @@
+[
+ {
+  "observed": [
+   "total"
+  ],
+  "journal": {
+   "reading#out": {
+    "d": "4008000000000000"
+   }
+  }
+ },
+ {
+  "observed": [
+   "total"
+  ],
+  "journal": {
+   "reading#out": {
+    "d": "4010000000000000"
+   }
+  }
+ },
+ {
+  "observed": [
+   "total"
+  ],
+  "journal": {
+   "reading#out": {
+    "d": "4000000000000000"
+   }
+  }
+ },
+ {
+  "observed": [
+   "total"
+  ],
+  "journal": {
+   "reading#out": {
+    "d": "4014000000000000"
+   }
+  }
+ },
+ {
+  "observed": [
+   "total"
+  ],
+  "journal": {
+   "reading#out": {
+    "d": "3ff0000000000000"
+   }
+  }
+ }
+]

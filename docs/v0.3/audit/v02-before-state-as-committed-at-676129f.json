@@ -1,0 +1,279 @@
+{
+ "file": "dist/eidola-base-v0.2-dev.html",
+ "version": "0.2.0-dev",
+ "results": [
+  {
+   "id": "A1",
+   "title": "a counter and a ticker (no typing needed)",
+   "status": "succeeded",
+   "friction": [
+    "a fresh room is NOT running: nothing ticks until you type `run` (or `step`); a loop built while stopped just sits there",
+    "a clock gives the tick INDEX of the head, not time: no seconds, no timer that fires every N, no 'after 3 s'",
+    "the counter cannot be reset or paused from inside: there is no button/pulse widget, only `run` for the whole room",
+    "to close a loop you have to know the port names (last1 > add1.a) and type the route (or drag between port dots)",
+    "the count runs at the head's tick rate (options → tick rate), not a rate you choose in the graph"
+   ],
+   "missing": [
+    "button / event source",
+    "timer (every N ticks / seconds)",
+    "reset"
+   ],
+   "result": "a counter from four library units (const, add, last + the feedback wire), plus a tick display from clock+label",
+   "steps": [
+    "const 1",
+    "run",
+    "add",
+    "last",
+    "last1 > add1.a",
+    "const1 > add1.b",
+    "clock",
+    "label",
+    "clock1 > label1.x",
+    "show"
+   ]
+  },
+  {
+   "id": "A2",
+   "title": "running stats of typed input (total, count, mean, min/max)",
+   "status": "partial",
+   "friction": [
+    "verbs wire themselves to whichever pane has focus: `history` first logged the running total (the stray 9, 12 at the front of the list) until it was re-routed from the number",
+    "library only: total of typed 3, 5, 10 reads 43 (not 18) and history is [9,12,3,5,10,10]: a source is a held LEVEL, and every tick (a typed edit, a `step`, even making a pane) re-adds it; running for one second takes the total to 113. There is no event / on-change unit, and the library has no count, mean, min or max",
+    "the change-gate means typing the SAME number twice is not counted a second time (no real events: edge and level are indistinguishable)",
+    "a pane face shows one value; the four outputs of tally must be read from inspect/ports or each be wired to a `show`",
+    "the first value is the pane's creation value (`num 3`); there is no 'no value yet'"
+   ],
+   "missing": [
+    "event source / 'on change' unit (a value that exists for exactly one tick)",
+    "list & stats units (count, mean, min, max)",
+    "multi-output display on a face"
+   ],
+   "result": "with library units alone the numbers are wrong (total 43); an authored 5-port DELAY (≈8 lines of JS in the author panel) with a change-gate gives n=3, mean=6, min=3, max=10; and it survives the head running (n=3)",
+   "steps": [
+    "num 3",
+    "new",
+    "author empty1",
+    "author panel: class=delay powers=[mem:r,mem:w] ports=x:in:num n:out:num mean:out:num min:out:num max:out:num",
+    "name empty1 tally",
+    "number1 > tally.x",
+    "click the value of number1, type \"5\", Enter",
+    "click the value of number1, type \"10\", Enter",
+    "step",
+    "step",
+    "step",
+    "run",
+    "run"
+   ]
+  },
+  {
+   "id": "A3",
+   "title": "a unit converter °C → °F, wrapped into a reusable chip",
+   "status": "succeeded",
+   "friction": [
+    "the label prefix is set in the inspector's config field as JSON (\"°F: \" with quotes), not on the pane",
+    "wrap inferred the chip's ports itself: in:mul1_a, out:add1_out",
+    "re-wiring through the look window works by dragging port dots; the label outside updated to °F: 181.8",
+    "inside the window the values are read-only: the constants cannot be typed into through the glass (only wiring and port exposing can); changing 32 means `into` + inspector JSON config",
+    "editing a constant inside a SEALED chip (into → inspector config → up) made a new unit for this pane only (label read °F: 180); that is correct under identity=content, but nothing shows 'v2 of c2f' and the library entry still points at the old one",
+    "a declared chip appears in library → mine and can be placed again",
+    "a number constant needs its own pane per use (const 1.8, const 32) and its own route; there is no inline literal on a port"
+   ],
+   "missing": [
+    "inline literals on ports",
+    "typed numeric widgets (slider, stepper)"
+   ],
+   "result": "the pipeline (mul, add, two constants, label) works from library units; wrap produced a chip with inferred ports; see friction for reuse",
+   "steps": [
+    "num 0",
+    "click the value of number1, type \"100\", Enter",
+    "mul",
+    "const 1.8",
+    "const1 > mul1.b",
+    "add",
+    "mul1 > add1.a",
+    "const 32",
+    "const2 > add1.b",
+    "label",
+    "add1 > label1.x",
+    "inspect label1",
+    "wrap mul1 add1 const1 const2",
+    "name container1 c2f",
+    "look c2f",
+    "click the value of number1, type \"0\", Enter",
+    "click the value of number1, type \"100\", Enter",
+    "drag inside the look window: const1's out dot onto add1.b",
+    "declare c2f",
+    "into c2f",
+    "click const2's header (focus it), the inspector shows its config",
+    "up",
+    "library"
+   ]
+  },
+  {
+   "id": "A4",
+   "title": "a tiny todo / notes list",
+   "status": "partial",
+   "friction": [
+    "library `history` gives [\"\",\"\",\"buy milk\",\"call Sam\",\"write findings\",\"write findings\"]: empty strings from pane creation, the last item twice (every tick re-appends the held text), and after 1.5 s of running 15 entries, mostly copies",
+    "the pane face shows the first 4 items then '…': the rest of the list cannot be read without inspect/dump",
+    "removing/ticking an item had to be invented as a text convention ('x item') inside the body: there is no second input (button) to carry 'remove'",
+    "the list shows as one line of JSON; no list lens that gives one row per item and no per-item controls"
+   ],
+   "missing": [
+    "list lens (rows, checkboxes)",
+    "button / event inputs (add, remove, toggle as separate pulses)",
+    "a library fold unit with a step you choose"
+   ],
+   "result": "the library's `history` cannot make a list (duplicates every tick); an authored delay with a change-gate and a fold that understands 'x item' (remove) does: add, remove, count. The list model, the command syntax and the dedupe all live in one JS body.",
+   "steps": [
+    "text",
+    "new",
+    "author empty1",
+    "author panel: class=delay powers=[mem:r,mem:w] ports=x:in:str out:out:list open:out:num",
+    "name empty1 notes",
+    "text1 > notes.x",
+    "click the value of text1, type \"buy milk\", Enter",
+    "click the value of text1, type \"call Sam\", Enter",
+    "click the value of text1, type \"write findings\", Enter",
+    "click the value of text1, type \"x call Sam\", Enter",
+    "step",
+    "step",
+    "show",
+    "notes > show1.x"
+   ]
+  },
+  {
+   "id": "A5",
+   "title": "a text transform pipeline (trim, upper, count words, join)",
+   "status": "partial",
+   "friction": [
+    "library string units: join, label, show — no trim, upper/lower, split, replace, length, slice, regex"
+   ],
+   "missing": [
+    "string units (trim, case, split, replace, length, slice, contains)",
+    "naming that sticks: an authored leaf lists in library → mine under its first pane name (`empty1`), not the name given to the pane afterwards"
+   ],
+   "result": "join/label compose, but every real transformation had to be written as a JS body in the author panel (two units: ~2 lines each). Authoring itself worked first time.",
+   "steps": [
+    "text",
+    "click the value of text1, type \"  hello eidola world  \", Enter",
+    "join",
+    "text1 > join1.a",
+    "new",
+    "author empty1",
+    "author panel: class=pure powers=[] ports=s:in:str out:out:str",
+    "name empty1 shout",
+    "text1 > shout.s",
+    "new",
+    "author empty2",
+    "author panel: class=pure powers=[] ports=s:in:str n:out:num list:out:list",
+    "name empty2 words",
+    "text1 > words.s",
+    "shout > join1.b"
+   ]
+  },
+  {
+   "id": "A6",
+   "title": "a state machine (traffic light) built only from library units",
+   "status": "succeeded",
+   "friction": [
+    "8 panes and 30 omnibar lines for a 3-state machine; routes are by typed port name; no way to see the feedback loop except the inspect view",
+    "the initial value of a delay is JSON in the inspector config field; it is easy to leave it null",
+    "strings as constants: `const green` works (the verb falls back to text when the argument is not a number); quotes are optional and stripped"
+   ],
+   "missing": [
+    "a state-machine/table unit (state × input → state)",
+    "modulo / compare-to-n",
+    "gating a loop by a slower clock (every N ticks)"
+   ],
+   "result": "8 panes, all library units (a delay for the state, three constants, two eq, two pick) and one feedback wire; stepped by hand it goes green → yellow → red → green → yellow. It advances every tick, so running free it just blurs; to slow it you need a gate that does not exist.",
+   "steps": [
+    "last",
+    "inspect last1",
+    "const green",
+    "const yellow",
+    "const red",
+    "eq",
+    "last1 > eq1.a",
+    "const1 > eq1.b",
+    "eq",
+    "last1 > eq2.a",
+    "const2 > eq2.b",
+    "pick",
+    "eq2 > pick1.c",
+    "const3 > pick1.a",
+    "const1 > pick1.b",
+    "pick",
+    "eq1 > pick2.c",
+    "const2 > pick2.a",
+    "pick1 > pick2.b",
+    "pick2 > last1.x",
+    "step",
+    "step",
+    "step",
+    "step",
+    "step",
+    "step",
+    "step",
+    "step",
+    "run",
+    "run"
+   ]
+  },
+  {
+   "id": "A7",
+   "title": "game of life (a glider)",
+   "status": "partial",
+   "friction": [
+    "the glider evolves tick by tick (confirmed by reading the port twice)",
+    "a unit with two outputs (list `out` for the loop, string `view` for the eyes) needs the source port named in the route (`life.view > show1.x`); a bare route takes the first output, which shows the raw list as JSON-ish text",
+    "the `show` pane is 176×100 by default: only 2 of the 8 grid rows are visible until you drag the pane corner; the rows themselves keep their line breaks",
+    "no grid / monospace-grid lens, no canvas: a 'view' is a string that a person has to read"
+   ],
+   "missing": [
+    "2-D / grid lens",
+    "multi-line text lens",
+    "cell-wise maps over lists"
+   ],
+   "result": "possible only by writing the whole rule as one JS body (a ‘pure’ leaf holding a grid) and feeding it back through a `last` delay. The graph contributes the loop and the memory; none of the logic is built from boxes.",
+   "steps": [
+    "last",
+    "new",
+    "author empty1",
+    "author panel: class=pure powers=[] ports=g:in:list out:out:list view:out:str",
+    "name empty1 life",
+    "last1 > life.g",
+    "life > last1.x",
+    "show",
+    "life.view > show1.x",
+    "run"
+   ]
+  },
+  {
+   "id": "A8",
+   "title": "fetch + parse JSON from a URL",
+   "status": "partial",
+   "friction": [
+    "the fetch source fetches when the pane is made; I found no refresh gesture, no 'every N s', and no poll unit",
+    "a failed fetch (nothing listening) shows the text '(blocked — the browser tier can't reach this origin)' on the pane face and no value; there is no error OUTPUT a graph could branch on",
+    "a fetch is the browser's own fetch, so cross-origin servers need CORS headers (my local test server sent them)"
+   ],
+   "missing": [
+    "JSON parse / get-by-path unit",
+    "refresh / poll",
+    "an error output on fetch a graph can branch on",
+    "request options (method, headers, body)"
+   ],
+   "result": "fetch gives text; parsing needs an authored unit. A fetch happens once when the pane is made (no refetch, no polling, no error value).",
+   "steps": [
+    "fetch http://127.0.0.1:45051/w.json",
+    "new",
+    "author empty1",
+    "author panel: class=pure powers=[] ports=s:in:str temp:out:num city:out:str",
+    "name empty1 parse",
+    "fetch1 > parse.s"
+   ]
+  }
+ ],
+ "errors": []
+}

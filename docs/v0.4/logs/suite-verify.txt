@@ -1,0 +1,62 @@
+A. the homepage offers the suite; opening it installs it as content
+  ok  the homepage is bare
+  ok  …and offers the council suite
+  ok  the council is panes in the room's own graph  — council,task,tool,verdict
+  ok  the chip is an ordinary container with units inside
+  ok  the council has a tab of its own and it is active
+  ok  the suite surface is showing
+  ok  the install was ONE undoable edit
+  ok  the doors and the reply sources belong to the suite: the head gave them no levels of their own  — 3 door sources + 3 reply sources inside the chip
+B. a council runs inside the room
+  ok  it reaches the final answer (mock, offline)  — The sum of the squares of 1 to 10 is 385. The loop (sumsq) and the closed form (sumsq_closed) agree.
+  ok  the room's tick counter is the council's tick counter (one engine)
+  ok  the ledgers are the room's memory (bound to occurrence paths under the chip)
+B2. leaving the council's view does not stop it (its pins keep it alive unwatched)
+  ok  in the media view the chip is not observed (not a member of that view)
+  ok  …yet the council finished the new task there (7 words)  — The text has 7 words.
+C. navigation both ways, and the workshop
+  ok  → workspace (systems view): every pane and the graph hash, council included
+  ok  → back to the council from the tab strip
+  ok  → the workshop: the chip is open in the free view, interior showing
+  ok  the chip face shows what the seam sums to, and what it keeps alive  —  council council ▣ log × [{k: "task", by: "user", s: 1, …}, {k: "claim", from: "planner", s: 1, …}, {k: "think", from: "planner", text: "The task is arithmetic 
+  ok  a workshop edit gives the chip a new content id  — unit:34fda374e → unit:050ef8c3a
+  ok  the suite followed the edit (found by shape, not remembered) and reads the new limit  — was 3
+  ok  the edit rides on the tape
+  ok  undo brings the old chip back, and the suite follows again
+  ok  a session that spans workshop edits replays bit-identically in a fresh engine  — ✓ bit-identical: 22 ticks, every σ hash and effect list matched in a fresh engine. Final answer: The text has 9 words.
+D. lineage: a draft ticket becomes a declared unit and stays reachable
+  ok  an approved unit shows its content id and where its ticket points  — wcapprovedby planner · 1 run text:str → n:num unit:513c25df82519a declared · was draft:4 (forwarded: resolve(draft:4) = unit:513c25df) class
+  ok  ‘to the workshop’ puts the unit into the room as a pane
+E. settings, keys, profiles — and against the FAKE endpoints
+  ok  the panel offers content settings for the council that is in this room
+  ok  a limit applied from the settings panel is a graph edit: new content id  — new content id unit:fc58a74aae695 (was unit:34fda374ee19c)
+  ok  …and a model, key or speed change is NOT: preferences never touch identity
+  ok  live path (FAKE endpoints, default openai, worker on anthropic) finished with 385
+  ok  endpoint A got key A (planner, critic) and never key B  — 5 calls
+  ok  endpoint B got key B (worker) and never key A  — 5 calls
+  ok  both keys are stored (in their own record)
+  ok  no key is in any tape, cache, view, workspace, export, memory, presentation, page text or other storage
+  ok  a live session replays bit-identically
+F. the base room's own `ai` pane and the same keys
+  ok  `key …` writes through to the settings' profile (one place for keys)
+  ok  the base session record keeps its host-secret slot (as before) and the workspace never has it
+G. forget keys
+  ok  forget all keys empties the key record
+  ok  …the head's mirror
+  ok  …and the saved session record
+H. reload: the suite is content, so it comes back; the ledgers come back with it
+  ok  after a reload the council tab is still there
+  ok  …its chip, doors and ledgers with it
+  ok  …and the suite answers again without an asked-twice (reload asks nothing)
+  ok  a session that began from a reloaded room replays bit-identically (tape starts from its memory)  — ✓ bit-identical: 22 ticks, every σ hash and effect list matched in a fresh engine. Final answer: 
+H2. a reload in the middle of a turn
+  ..  before the reload: {"state":"stream","busy":false,"ticks":32}
+  ..  after the reload: {"state":"stream","stalled":true,"pending":false,"busy":false}
+  ok  the turn is either finished or reported as stalled — never silently hung  — {"state":"stream","stalled":true,"pending":false,"busy":false}
+  ..  a moment later: {"state":"stream","stalled":true}
+I. a removed or reshaped council is reported, not guessed
+  ok  the council view says it is not in this workspace and offers to install it
+  ok  undo brings the council back (reattached by shape)
+  ok  no page errors
+
+all suite checks passed

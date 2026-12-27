@@ -1,0 +1,26 @@
+{
+  "name": "@eidola/base",
+  "version": "0.1.0-alpha.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node build-eidola-base.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "units": "../core/node_modules/.bin/tsx test/units-v02.ts && ../core/node_modules/.bin/tsx test/units-v03.ts && ../core/node_modules/.bin/tsx test/units-kit.ts && ../core/node_modules/.bin/tsx test/polyglot-manifest.ts && ../core/node_modules/.bin/tsx test/units-ag-v4.ts",
+    "test": "node verify-all.mjs && node regress.mjs && node tour.mjs && node audit.mjs && npm run units && node v02.mjs && node v03.mjs && node kit.mjs && node resize-repro.mjs && node v04.mjs && node v05.mjs && node cx.mjs && node home.mjs && node coherence.mjs",
+    "test:council": "../core/node_modules/.bin/tsx --test test/council.test.ts test/settings.test.ts test/suite.test.ts",
+    "build:council": "node build-council.mjs",
+    "verify:council": "node verify-council.mjs",
+    "test:polyglot": "node polyglot.mjs",
+    "test:cx": "node cx.mjs",
+    "test:coherence": "node coherence.mjs",
+    "test:home": "node home.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "typescript": "^5.6.0"
+  },
+  "dependencies": {
+    "playwright": "^1.62.1"
+  }
+}

@@ -1,0 +1,7 @@
+verified cached py/pyodide-lock.json
+verified cached py/pyodide.js
+verified cached ruby/browser.umd.js
+verified cached py/pyodide.asm.js
+verified cached py/python_stdlib.zip
+verified cached py/pyodide.asm.wasm
+verified cached ruby/ruby+stdlib.wasm

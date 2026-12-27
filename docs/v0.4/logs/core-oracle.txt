@@ -1,0 +1,55 @@
+---
+pid: 53267
+cwd: "/workspace/proj/eidola"
+command: "set -e\n(cd core && npx tsc --noEmit && npx vitest run && npx tsx tools/gen-vectors.ts)\ngit diff --exit-code -- spec\n(cd head && npx tsc --noEmit)\n(cd oracle && python3 test_oracle.py && python3 conform.py && python3 grade.py -n 300 --seed 7)\npython3 grade/metamorphic.py -n 300 --seed 7 --core\npython3 export/py/verify.py -n 300 --seed 7\npython3 cli/eidola.py check examples/running-total/workspace.json >/dev/null\nprintf '\\nCORE AND ORACLE ALL GREEN\\n'"
+title: "Core typechecks, golden vectors, oracle and differential grading"
+status: succeeded
+started_at: 2026-11-16T18:48:40.296Z
+running_for_ms: 15268    
+---
+
+ RUN  v2.1.9 /workspace/proj/eidola/core
+
+ ✓ test/authored.test.ts (4 tests) 16ms
+ ✓ test/drafts.test.ts (8 tests) 23ms
+ ✓ test/alpha.test.ts (5 tests) 23ms
+ ✓ test/fixes.test.ts (17 tests) 33ms
+ ✓ test/liminal.test.ts (12 tests) 37ms
+ ✓ test/laws.test.ts (29 tests) 52ms
+
+ Test Files  6 passed (6)
+      Tests  75 passed (75)
+   Start at  18:48:41
+   Duration  527ms (transform 415ms, setup 0ms, collect 1.29s, tests 184ms, environment 1ms, prepare 434ms)
+
+wrote 25 canon vectors, 26 unit hashes, 9 scenarios
+oracle:
+  . bool before int
+  . cycle refused
+  . duplicate and bad keys
+  . exact int or refuse
+  . int float unified
+  . loop check sees round trips
+  . neg zero and nan
+  . one hash one sigma under shared memory
+  . powers
+  . primitive unit ids are stable
+  . relay only loop is refused
+  . route agreement
+  . utf8 key order
+all green
+conformant: canon vectors, unit hashes, and every sigma agree with the core
+300 workspaces, 790 ticks graded, 25 refused by both
+bit-identical sigma at every tick
+oracle: 300 scenarios x 3 invisible transformations checked
+core: 300 scenarios x 3 invisible transformations checked
+metamorphic: all green
+export: 263 workspaces (37 refused), 1024 ticks — exported code reproduces sigma and effects in 263/263
+
+CORE AND ORACLE ALL GREEN
+
+---
+exit_code: 0
+elapsed_ms: 15268
+ended_at: 2026-11-16T18:48:55.564Z
+---

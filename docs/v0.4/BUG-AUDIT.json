@@ -1,0 +1,20 @@
+{
+  "version": "0.4.0-dev",
+  "baseline": "7e08676",
+  "method": "Existing browser walkthrough/regression/tour/audit/v02/v03/kit scripts plus new resize-repro, v04 UI/offline, manifest unit tests and real pinned-WASM host tests.",
+  "coverage": ["empty home", "bare field toolbar", "editor pointer and keyboard", "paste ownership", "script declaration", "ports/literals/wires", "intrinsic sizing", "manual sizing", "wrap/declare/drafts/look-through", "undo/redo", "lenses", "view/hash invariance", "persistence and dumps", "timer/reset", "fetch errors", "suites", "worker loading/offline", "polyglot authoring", "real Python/Ruby execution", "restricted-code refusal", "runtime reset"],
+  "fixed": [
+    {"id":"resize-feedback", "cause":"Measuring flex-filled scrollHeight fed prior pane height into each fit.", "test":"resize-repro: unchanged click cycles stable, own content grows/shrinks, manual size respected, presentation hash stable"},
+    {"id":"detached-wire-svg", "cause":"renderPanes replaced ground innerHTML and discarded the SVG but kept its detached reference.", "test":"v04: connected SVG and visible path nodes after rendering"},
+    {"id":"editor-paste-hijack", "cause":"Document paste handler ignored most input/textarea and shadow-root fields.", "test":"v04: editor paste not cancelled, no pane added"},
+    {"id":"editor-mouse-hijack", "cause":"Author/library pointer gestures reached field marquee/double-click handlers.", "test":"v04: real editor click retains focus; double-click does not open add menu"},
+    {"id":"sky-left-expanded", "cause":"Library, options and author raised split but did not restore it.", "test":"v04: library/author return original split; manual split change not overwritten"},
+    {"id":"active-view-tick", "cause":"Re-selecting same view unnecessarily ticked clock/source graph.", "test":"v04: same-view action leaves clock unchanged"},
+    {"id":"reset-run-loop", "cause":"Reset did not turn running off.", "test":"v04: reset pauses; run/pause button labels agree"},
+    {"id":"toolbar-key-navigation", "cause":"Global graph Tab handling stole native toolbar button navigation.", "test":"v04: Tab moves to next toolbar button"},
+    {"id":"async-edit-stale-observation", "cause":"A graph connected while a Worker loaded needed a following tick after the held journal.", "test":"polyglot: UI-authored pipeline renders after edits during load"},
+    {"id":"worker-reset-stale-timer", "cause":"Terminated initializing workers needed timer cancellation and promise rejection; obsolete jobs must not update status.", "test":"real runtime reset/recompute and lifecycle cleanup"}
+  ],
+  "explicit_limits": ["restricted reviewed scripts, not a certified hostile-code sandbox", "no hard WASM heap quota", "direct browser CDN delivery not tested; actual binaries ran through a local exact mirror", "version pinning is not cryptographic verification of every browser-loaded dependency", "root execution only, not liminal draft execution", "event-owning suite mixing is refused", "preflight copies the store and assumes existing JS bodies are truly pure", "host/1 is refused by the Python oracle; worker units are not differential-oracle-certified"],
+  "not_claimed": "This is a systematic regression pass, not proof that every interaction and arbitrary program is bug-free."
+}

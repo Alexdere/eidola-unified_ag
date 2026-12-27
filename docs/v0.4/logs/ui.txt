@@ -1,0 +1,30 @@
+ok version
+ok home offers script without the kit
+ok base field has discoverable tools
+ok toolbar buttons keep native Tab navigation
+ok library open/close does not change hash
+ok library restores automatic split expansion
+ok base script button creates an ordinary empty pane
+ok editor click keeps focus, not a marquee
+ok typing in editor leaves graph untouched
+ok paste belongs to editor, not field
+ok double-click selects editor text, not add menu
+ok cancel language replacement preserves script
+ok edited JS declares and runs
+ok author restores automatic split expansion
+ok double-click leaf opens its script
+ok opening script is presentation
+ok run label changes to pause
+ok pause label changes to run
+ok base wiring + literal works
+ok wire SVG stays attached after rendering
+ok workspace views preserve graph hash
+ok clicking active view does not tick
+ok field toolbar fits narrow width
+ok loading a worker does not advance head clock
+ok offline runtime is explicit
+ok runtime status banner is visible
+ok worker error does not consume a queued press
+ok reset pauses the room
+ok no unexpected page errors
+v04: 29/29 checks []

@@ -1,0 +1,42 @@
+{
+  "status": "passed",
+  "version": "0.4.0-dev",
+  "baseline": "7e08676",
+  "counts": {
+    "core_vitest": 75,
+    "head_walkthrough": 93,
+    "regress": 39,
+    "tour": 35,
+    "audit": 43,
+    "units_v02": 105,
+    "units_v03": 50,
+    "units_kit": 52,
+    "polyglot_manifest": 14,
+    "page_v02": 52,
+    "page_v03": 44,
+    "kit": 72,
+    "v04_ui_offline": 29,
+    "council_settings_suite_units": 42,
+    "real_python_ruby": 12
+  },
+  "resize": "12 click/render/refresh cycles, independent own-content grow/shrink, manual sizing, unchanged presentation hash",
+  "core_spec_oracle": "unchanged against baseline; typechecks, frozen vectors, oracle conformance pass",
+  "original_24_unit_hashes": "unchanged (library.ts and kernel unchanged; existing identity regression checks pass)",
+  "grading": {
+    "workspaces": 300,
+    "ticks": 790,
+    "result": "bit-identical sigma"
+  },
+  "metamorphic": "300 scenarios \u00d7 3 transformations, both cores",
+  "python_export": "263/263 workspaces, 1024 ticks",
+  "real_runtime_delivery": "actual pinned CDN binaries served via local HTTP mirror; no interpreter stubs",
+  "direct_browser_cdn_delivery": "not tested",
+  "limits": [
+    "restricted reviewed scripts, not hardened untrusted-code isolation",
+    "no hard WASM heap quota",
+    "no liminal-draft execution",
+    "event-owning suite mixing refused",
+    "scratch preflight assumes truly pure JS bodies",
+    "worker units outside oracle conformance claim"
+  ]
+}

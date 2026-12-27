@@ -1,0 +1,21 @@
+// v0.5 screenshots for the write-up (no assertions; the tests are v05.mjs, cx.mjs, coherence.mjs)
+import { boot } from "./audit-lib.mjs";
+import fs from "node:fs";
+const D = process.env.SHOTDIR ?? "shots-v05"; fs.mkdirSync(D, { recursive: true });
+const h = await boot(); const { page, cmd, E } = h; const w = (ms) => page.waitForTimeout(ms);
+const s = (n) => page.screenshot({ path: `${D}/${n}.png` });
+await h.fresh(); await w(300); await s("v05-01-home");
+await cmd("num 3"); await cmd("add"); await cmd("number1 > add1.a"); await cmd("lit add1.b 7"); await cmd("button"); await cmd("total"); await cmd("button1 > total1.x"); await cmd("text a field, a little brighter"); await cmd("step"); await w(300);
+await s("v05-02-field-sky-open");
+await cmd("sky up"); await w(200); await s("v05-03-field-sky-up");
+await cmd("sky down"); await w(200); await s("v05-04-field-sky-down");
+await cmd("sky open"); await cmd("kit"); await page.click('#tabs .tab:has-text("board")'); await w(800); await s("v05-05-board-under-sky");
+await cmd("sky up"); await w(200); await s("v05-06-board-sky-up");
+await cmd("sky open"); await cmd("kit off"); await w(200);
+await E(() => window.eidola.openFocusMode("text1")); await w(200); await s("v05-07-focus-text");
+await page.keyboard.press("Escape");
+const auth = await h.author({ cls: "pure", ports: [["x", "in", "num"], ["out", "out", "num"]], src: "return (i) => ({ out: (i.x ?? 0) * 2 })" });
+await E((o) => window.eidola.openFocusMode(o, "script"), auth.occ); await w(200); await s("v05-08-focus-script");
+await page.keyboard.press("Escape");
+await cmd("workbench", 300); await s("v05-09-workbench");
+await h.close();

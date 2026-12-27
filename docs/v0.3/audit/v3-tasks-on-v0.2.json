@@ -1,0 +1,134 @@
+{
+ "file": "dist/eidola-base-v0.2-dev.html",
+ "version": "0.2.0-dev",
+ "results": [
+  {
+   "id": "C1",
+   "title": "(3 + 4) × 2 = 14, typed straight in",
+   "version": "0.2.0-dev",
+   "status": "succeeded",
+   "friction": [
+    "every constant is a pane of its own, so a three-operator sum is a field of boxes"
+   ],
+   "missing": [],
+   "result": "five panes: three number panes and two operators, four wires typed",
+   "steps": [
+    "num 3",
+    "num 4",
+    "num 2",
+    "add",
+    "mul",
+    "number1 > add1.a",
+    "number2 > add1.b",
+    "add1 > mul1.a",
+    "number3 > mul1.b",
+    "step",
+    "step",
+    "step"
+   ],
+   "stepCount": 12,
+   "panesInGraph": 5,
+   "panes": 5
+  },
+  {
+   "id": "C2",
+   "title": "fetch a JSON answer, pull out the temperature, see a failure as a value",
+   "version": "0.2.0-dev",
+   "status": "partial",
+   "friction": [
+    "breaks the moment the key order moves; `fetch` has ports out:out"
+   ],
+   "missing": [
+    "JSON parse / get-by-path",
+    "refresh interval",
+    "fetch error / status output"
+   ],
+   "result": "no parse-json or get-path unit: the number was cut out as text with five units; the fetch has no error output and no refresh",
+   "steps": [
+    "fetch http://127.0.0.1:46647/w.json",
+    "jparse",
+    "split ,",
+    "nth 1",
+    "replace",
+    "inspect replace1",
+    "set replace1's config in the inspector to {\"find\":\"\\\"temp\\\":\",\"with\":\"\"}",
+    "tonum"
+   ],
+   "stepCount": 8,
+   "panesInGraph": 5,
+   "panes": 5
+  },
+  {
+   "id": "C3",
+   "title": "an RSS source, only the items about rust, ranked newest-and-boosted first",
+   "version": "0.2.0-dev",
+   "status": "failed",
+   "friction": [],
+   "missing": [
+    "feed items parser",
+    "filter unit",
+    "rank unit",
+    "refreshing fetch"
+   ],
+   "result": "no feed units, no refreshing fetch: it would need an authored XML parser, an authored filter and an authored ranker (three bodies to write)",
+   "steps": [
+    "feedparse",
+    "feedfilter",
+    "feedrank"
+   ],
+   "stepCount": 3,
+   "panesInGraph": 0,
+   "panes": 0
+  },
+  {
+   "id": "C4",
+   "title": "keep notes: type, save to a table, read them back after a reload",
+   "version": "0.2.0-dev",
+   "status": "failed",
+   "friction": [],
+   "missing": [
+    "save to a table",
+    "read a table"
+   ],
+   "result": "nothing outlives the tab except the room's own values: there is no database door",
+   "steps": [
+    "dbput notes",
+    "dbtable notes"
+   ],
+   "stepCount": 2,
+   "panesInGraph": 0,
+   "panes": 0
+  },
+  {
+   "id": "C5",
+   "title": "paste a CSV and some JSON onto the field",
+   "version": "0.2.0-dev",
+   "status": "failed",
+   "friction": [],
+   "missing": [
+    "paste anything"
+   ],
+   "result": "no paste handling: a pasted block is not turned into anything; text has to be typed pane by pane",
+   "steps": [],
+   "stepCount": 0,
+   "panesInGraph": 0,
+   "panes": 0
+  },
+  {
+   "id": "C6",
+   "title": "show a web page beside the field without leaving",
+   "version": "0.2.0-dev",
+   "status": "failed",
+   "friction": [],
+   "missing": [
+    "page in a sub-pane"
+   ],
+   "result": "no page unit: an address is text, nothing renders it",
+   "steps": [],
+   "stepCount": 0,
+   "panesInGraph": 0,
+   "panes": 0
+  }
+ ],
+ "errors": []
+}

@@ -1,0 +1,46 @@
+start {
+  const1: { w: 176, h: 244 },
+  number1: { w: 176, h: 103 },
+  stats1: { w: 176, h: 183 }
+}
+0 {
+  const1: { w: 176, h: 244 },
+  number1: { w: 176, h: 103 },
+  stats1: { w: 176, h: 183 }
+}
+1 {
+  const1: { w: 176, h: 244 },
+  number1: { w: 176, h: 103 },
+  stats1: { w: 176, h: 183 }
+}
+2 {
+  const1: { w: 176, h: 244 },
+  number1: { w: 176, h: 103 },
+  stats1: { w: 176, h: 183 }
+}
+3 {
+  const1: { w: 176, h: 244 },
+  number1: { w: 176, h: 103 },
+  stats1: { w: 176, h: 183 }
+}
+4 {
+  const1: { w: 176, h: 244 },
+  number1: { w: 176, h: 103 },
+  stats1: { w: 176, h: 183 }
+}
+5 {
+  const1: { w: 176, h: 244 },
+  number1: { w: 176, h: 103 },
+  stats1: { w: 176, h: 183 }
+}
+6 {
+  const1: { w: 176, h: 244 },
+  number1: { w: 176, h: 103 },
+  stats1: { w: 176, h: 183 }
+}
+7 {
+  const1: { w: 176, h: 244 },
+  number1: { w: 176, h: 103 },
+  stats1: { w: 176, h: 183 }
+}
+resize: 12 click/render/refresh cycles stable; own-content grows/shrinks independently; manual size stable; presentation hash unchanged

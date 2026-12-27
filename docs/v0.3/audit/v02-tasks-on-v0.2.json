@@ -1,0 +1,260 @@
+{
+ "file": "dist/eidola-base-v0.2-dev.html",
+ "version": "0.2.0-dev",
+ "results": [
+  {
+   "id": "A1",
+   "title": "a counter you can reset, and a seconds ticker",
+   "status": "succeeded",
+   "libraryOnly": true,
+   "friction": [
+    "`scan` shows an arrival on the NEXT tick (it is a delay) — a stopped room needs one more `step` to show the last press",
+    "the `seconds` door counts ticks × tick rate, not wall-clock time: stepping by hand or editing moves it too",
+    "a pane's face shows the count but nothing says which button is which until you name them (`name button2 reset`)"
+   ],
+   "missing": [],
+   "result": "a button, `scan count`, a second button into `r` to reset it, and a seconds ticker made with `seconds` + `format` — no loop wiring, no authored unit",
+   "steps": [
+    "button",
+    "scan count",
+    "button1 > scan1.x",
+    "button",
+    "button2 > scan1.r",
+    "show",
+    "scan1 > show1.x",
+    "seconds",
+    "format {a} s",
+    "seconds1 > format1.a",
+    "run",
+    "click button1's button",
+    "click button1's button",
+    "click button1's button",
+    "click button2's button",
+    "click button1's button",
+    "run"
+   ],
+   "stepCount": 17
+  },
+  {
+   "id": "A2",
+   "title": "running stats of typed numbers",
+   "status": "succeeded",
+   "libraryOnly": true,
+   "friction": [
+    "a typed value you want counted must be SENT (Enter in a send field); `number` is still a held level, so wiring it straight to total/scan still re-adds it every tick (use `changed` in front, which cannot count the same value twice)",
+    "list and stats results are only as fresh as the delay: one extra tick after the last send"
+   ],
+   "missing": [],
+   "result": "send → to number → scan push → stats: four library units, all five numbers on one face",
+   "steps": [
+    "send",
+    "tonum",
+    "scan push",
+    "stats",
+    "type \"3\" in send1's field, Enter",
+    "type \"5\" in send1's field, Enter",
+    "type \"10\" in send1's field, Enter",
+    "step",
+    "step",
+    "step",
+    "type \"5\" in send1's field, Enter",
+    "step",
+    "step",
+    "step",
+    "run",
+    "run"
+   ],
+   "stepCount": 16
+  },
+  {
+   "id": "A3",
+   "title": "a unit converter °C → °F, wrapped into a reusable chip",
+   "status": "succeeded",
+   "libraryOnly": true,
+   "friction": [
+    "inside the look window values are still read-only (a constant cannot be retyped through the glass)",
+    "boundary ports still get names like mul1_a, and the placed copy is called authored1",
+    "every literal is still its own `const` pane and its own route"
+   ],
+   "missing": [
+    "inline literals on ports",
+    "retype through the glass",
+    "port renaming"
+   ],
+   "result": "the same chain as before, now driven by a slider (drag instead of typing) and labelled with `format` (a one-line verb argument) instead of the inspector's JSON; wrap, look-through, drag-rewire inside the window, declare, reuse all unchanged",
+   "steps": [
+    "slider -40 100",
+    "mul",
+    "const 1.8",
+    "const1 > mul1.b",
+    "add",
+    "mul1 > add1.a",
+    "const 32",
+    "const2 > add1.b",
+    "format {a} °F",
+    "add1 > format1.a",
+    "drag slider1 to 100",
+    "wrap mul1 add1 const1 const2",
+    "name container1 c2f",
+    "look c2f",
+    "drag inside the look window: const1's out dot onto add1.b",
+    "declare c2f",
+    "library"
+   ],
+   "stepCount": 17
+  },
+  {
+   "id": "A4",
+   "title": "a todo list: add, tick off, count",
+   "status": "succeeded",
+   "libraryOnly": true,
+   "friction": [
+    "ticking off is 'send it again' (toggle semantics), not a per-row checkbox or ✕: there are no per-item controls, and rows are display only",
+    "a done item disappears instead of being shown struck through (no second list)"
+   ],
+   "missing": [
+    "per-row controls",
+    "keeping done items"
+   ],
+   "result": "send → scan toggle → length: add by sending, tick off by sending the same text again, a count, rows on the face",
+   "steps": [
+    "send",
+    "scan toggle",
+    "length",
+    "type \"buy milk\" in send1's field, Enter",
+    "type \"call Sam\" in send1's field, Enter",
+    "type \"write findings\" in send1's field, Enter",
+    "type \"call Sam\" in send1's field, Enter",
+    "step",
+    "step",
+    "step"
+   ],
+   "stepCount": 10
+  },
+  {
+   "id": "A5",
+   "title": "a text pipeline: trim, upper, exclaim, count words",
+   "status": "succeeded",
+   "libraryOnly": true,
+   "friction": [
+    "`text` is a level; if you wire it into a counter it re-counts every tick (`send` is the event form)"
+   ],
+   "missing": [
+    "regex / contains-based tests inside a chain are limited to `contains` and `replace`"
+   ],
+   "result": "text → trim → upper → format, and trim → split → length for the word count: six library units",
+   "steps": [
+    "text   hello eidola world  ",
+    "trim",
+    "upper",
+    "format {a}!",
+    "text1 > split1.s",
+    "split",
+    "trim1 > split1.s",
+    "length"
+   ],
+   "stepCount": 8
+  },
+  {
+   "id": "A6",
+   "title": "a traffic-light state machine that changes every few seconds",
+   "status": "succeeded",
+   "libraryOnly": true,
+   "friction": [
+    "states have to be single letters a b c because `select` picks its input by the key's NAME; a readable label needs one more `select`/`format` on the way out",
+    "still ~one omnibar line per wire; the loop is only visible in the inspector"
+   ],
+   "missing": [
+    "a state-table unit",
+    "modulo / cycle"
+   ],
+   "result": "10 panes, all library: a delay for the state, `select` as the transition table (state a→b, b→c, c→a), `merge` to seed it, and `seconds` + `every` + `gate` + `merge` to make it change about once a second",
+   "steps": [
+    "last",
+    "merge",
+    "last1 > merge1.a",
+    "const a",
+    "const b",
+    "const c",
+    "const1 > merge1.b",
+    "select",
+    "merge1 > select1.k",
+    "const2 > select1.a",
+    "const3 > select1.b",
+    "const1 > select1.c",
+    "seconds",
+    "every 1",
+    "seconds1 > every1.t",
+    "gate",
+    "every1 > gate1.c",
+    "select1 > gate1.x",
+    "merge",
+    "gate1 > merge2.a",
+    "last1 > merge2.b",
+    "merge2 > last1.x",
+    "run",
+    "run"
+   ],
+   "stepCount": 24
+  },
+  {
+   "id": "A7",
+   "title": "game of life (a glider)",
+   "status": "partial",
+   "libraryOnly": false,
+   "friction": [
+    "a bare route still takes a unit's FIRST output (`life.view > show1.x` names the other)",
+    "the face of `life` itself shows both outputs (out as rows-of-cells, view as a grid) — useful, but a list of lists is rendered as a grid of numbers, not cells"
+   ],
+   "missing": [
+    "map/filter over a list with a chip as the function",
+    "neighbour/cell-wise units"
+   ],
+   "result": "still needs one authored unit holding the rule: the library has no neighbour-count or cell-wise map over a list of lists. What changed is the output: the `view` string now reads as a monospace grid, the pane grew to fit it with no dragging, and a unit's several outputs show on its own face.",
+   "steps": [
+    "last",
+    "new",
+    "author empty1",
+    "author panel: class=pure powers=[] ports=g:in:list out:out:list view:out:str",
+    "name empty1 life",
+    "last1 > life.g",
+    "life > last1.x",
+    "show",
+    "life.view > show1.x",
+    "run",
+    "run"
+   ],
+   "stepCount": 11
+  },
+  {
+   "id": "A8",
+   "title": "fetch + pull a number out of JSON",
+   "status": "partial",
+   "libraryOnly": true,
+   "friction": [
+    "it breaks the moment the key order or a comma moves; a real parse/get-by-path unit was not in this round",
+    "`replace` can't be given an empty replacement as verb words (`replace x` needs two), so this one went through the inspector's JSON config",
+    "the fetch still fires once when the pane is made; no refresh, no poll, no error output a graph can branch on",
+    "`replace` takes its two words as verb arguments, so a find string with spaces cannot be typed that way"
+   ],
+   "missing": [
+    "JSON parse / get-by-path",
+    "refresh / poll",
+    "fetch error output",
+    "request options"
+   ],
+   "result": "no JSON unit exists, so the number was pulled out by string surgery (split, nth, replace, tonum): five library units, correct for this body and fragile for any other",
+   "steps": [
+    "fetch http://127.0.0.1:41173/w.json",
+    "split ,",
+    "nth 1",
+    "replace",
+    "inspect replace1",
+    "set replace1's config in the inspector to {find:\"temp\":, with:\"\"}",
+    "tonum"
+   ],
+   "stepCount": 7
+  }
+ ],
+ "errors": []
+}
