@@ -6,19 +6,16 @@ Units are boundaries with an interior; any graph of units, given a boundary, is 
 
 ![Eidola v4_ag — Wave Superposition Visual Explainer, View Instances, Image Panes & Live scene/1 Oscilloscope](docs/assets/eidola-v4-ag-wave-lab.png)
 
-> **Status:** Active unified monorepo (`_ag` branch) combining the TypeScript `@eidola/core` kernel, stdlib Python `oracle/`, single-file browser head (`eidola-home-v4_ag.html`), rescued `council-expr/1` & Gauge Studio, Node 22 MCP bridge, and two-tier Hermione + NTDB associative memory (`hosts/hermione/`). License selection pending ([`LICENSE-PENDING.md`](LICENSE-PENDING.md) · [`ADR-0009`](docs/adr/0009-license.md)).
+> **Status:** Active unified monorepo (`main`, versioned via folders under [`versions/`](versions/)). Latest snapshot: **[`versions/v0.6-base_ag/`](versions/v0.6-base_ag/)** — featuring unprefilled **Standalone `Eidola Base`** ([`eidola-base_ag.html`](eidola-base_ag.html)), cross-core `council-expr/1` formulas, self-booting offline **Bazaar `.eidola-recipe.html` chips**, Hermione implicit reinforcement, and the full exploratory [`eidola-home-v4_ag.html`](eidola-home-v4_ag.html). License selection pending ([`LICENSE-PENDING.md`](LICENSE-PENDING.md) · [`ADR-0009`](docs/adr/0009-license.md)).
 
 ---
 
 ## Try It in 30 Seconds (Three Ways)
 
 ### 1. Zero-Install Single File (Browser, Offline)
-Download and open [`eidola-home-v4_ag.html`](eidola-home-v4_ag.html) directly in any modern browser (`file://` works offline with no server required). Includes:
-- Sandboxed pure JS workers (`js/sandbox-1`)
-- Standalone **`IndexedDB`** Hermione + NTDB associative bag (`◈ Hermione Bag`)
-- Offline **`.xlsx` / CSV / TSV / JSON** Smart Importer (`DecompressionStream("deflate-raw")`)
-- HTML5 Canvas **`⇪ Vibepress`** compressor & universal **Codec** (`encode`/`decode`)
-- **`✦ Visual Explainer`** interactive labs with live `scene/1` vector diagrams
+- **Standalone `Eidola Base`** — [`eidola-base_ag.html`](eidola-base_ag.html): calm, unprefilled Core-first foundation edition (`◇ EIDOLA · BASE ◇`, isolated `eidola/base/ui` & `eidola/base/session`, shared `★ My Library` & `eidola-bag-v1`).
+- **Exploratory `Eidola Home`** — [`eidola-home-v4_ag.html`](eidola-home-v4_ag.html): full playground with VibeMath, Studio, Suites, and experimental rigs.
+- **Self-Booting Bazaar Recipes** — open [`kinetic-energy.eidola-recipe.html`](versions/v0.6-base_ag/sample-recipes/kinetic-energy.eidola-recipe.html) or [`unit-margin.eidola-recipe.html`](versions/v0.6-base_ag/sample-recipes/unit-margin.eidola-recipe.html) offline in any browser, or drag them onto any Eidola canvas to import their exact Merkle closure.
 
 ### 2. Local Companion Server (MCP + Python Hermione + Disk Vaults)
 Requires Node.js ≥ 18 and Python ≥ 3.9 (install `numpy` for the disk-backed Hermione Cortex):
@@ -29,7 +26,8 @@ Requires Node.js ≥ 18 and Python ≥ 3.9 (install `numpy` for the disk-backed 
 node eidola-bridge-server_ag.mjs
 ```
 
-- Browser UI: `http://localhost:4100/eidola-home-v4_ag.html` (auto-upgrades Hermione Bag from `browser-idb` to `hermione-disk`!)
+- Standalone Base: `http://localhost:4100/eidola-base_ag.html` (also `/` and `/base`)
+- Exploratory Home: `http://localhost:4100/eidola-home-v4_ag.html` (also `/home`)
 - Hermione REST API: `/eidola/bag/{status,note,ingest,find,ask,teach,vault,metabolism,chunk}`
 - MCP Streamable HTTP endpoint: `http://localhost:4100/mcp` (`tools/list`, `tools/call`, `resources/list`, `resources/read`)
 
@@ -119,11 +117,23 @@ Identity is content and `sigma` is a map of hashes, so the independent TypeScrip
 
 ---
 
+## Version Folders
+
+New iterations are stored as self-contained folders directly on `main` (no extra git branches):
+
+| Folder | Summary |
+|---|---|
+| [`versions/v0.6-base_ag/`](versions/v0.6-base_ag/) | **Standalone `Eidola Base`** (`eidola-base_ag.html`), cross-core `formula → council-expr/1` compiler with triple-engine parity (`TS == Python oracle == First-Futamura exporter`), self-booting offline **Bazaar `.eidola-recipe.html` chips**, and Hermione implicit behavioral reinforcement |
+
+---
+
 ## Repository Map
 
 | Path | Description |
 |---|---|
-| [`eidola-home-v4_ag.html`](eidola-home-v4_ag.html) | Pre-built standalone single-file Eidola `v4_ag` app (open directly in a browser) |
+| [`eidola-base_ag.html`](eidola-base_ag.html) | Pre-built standalone unprefilled **Eidola Base** `v0.6-base_ag` app (Core-first canvas, open directly in a browser) |
+| [`eidola-home-v4_ag.html`](eidola-home-v4_ag.html) | Pre-built standalone single-file **Eidola Home** app (full exploratory playground) |
+| [`versions/`](versions/) | Self-contained release snapshots on `main` (starting with [`versions/v0.6-base_ag/`](versions/v0.6-base_ag/)) |
 | [`eidola-bridge-server_ag.mjs`](eidola-bridge-server_ag.mjs) | Convenience root copy of the zero-dependency Node 22 MCP + Hermione daemon |
 | [`EIDOLA-UNIFIED-ARCHITECTURE_ag.md`](EIDOLA-UNIFIED-ARCHITECTURE_ag.md) | Full archive genealogy, NTDB/Hermione falsification table, and architectural collapse report |
 | [`spec/`](spec/) | CVE/1 (canonical encoding & hash), CORE/1 (units, panes, wires, `sigma`, 5-pass tick), frozen golden vectors |

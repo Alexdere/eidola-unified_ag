@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Eidola · base v0.5-dev · home v4_ag</title>
+<title>Eidola · Home v4_ag (v0.6)</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2324201e'/%3E%3Cpath d='M16 4 28 16 16 28 4 16Z' fill='none' stroke='%23fbbf24' stroke-width='2.6'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23fbbf24'/%3E%3C/svg%3E">
 <style>
 /* Eidola · base — the minimal surface over the core. Laid out as a room with a horizon (the
@@ -914,6 +914,14 @@ pre.grid{margin:0;font-family:var(--mono);font-size:12px;line-height:1.25;letter
 .img-pane-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:4px}
 .img-pane-wrap .val-img{max-width:100%;max-height:calc(100% - 18px);object-fit:contain;border-radius:6px}
 .img-pane-meta{font:9.5px var(--mono);color:var(--ink4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+/* === Standalone Eidola Base Edition (v0.6_ag): calm Core-first chrome === */
+#app.edition-base #vibemathbtn,
+#app.edition-base #studiobtn,
+#app.edition-base #suitebtn{display:none!important}
+#app.edition-base #welcomecard .home-ask,
+#app.edition-base #welcomecard .home-or{display:none!important}
+#app.edition-base #welcomecard .eyebrow{color:#6ee7b7}
 </style>
 </head>
 <body>
@@ -2245,7 +2253,7 @@ pre.grid{margin:0;font-family:var(--mono);font-size:12px;line-height:1.25;letter
               } else if (ins.length === 0) {
                 data = null;
               } else {
-                if (Object.keys(inp).length === 0) return {};
+                if (ins.some((p) => !Object.prototype.hasOwnProperty.call(inp, p.name))) return {};
                 data = inp;
               }
               const { value } = evaluateExpr(ast, data);
@@ -10300,6 +10308,17 @@ ${extracted}`;
       await this.ensureLoaded();
       const cids = this.pos.has(targetChunkOrEntryId) ? [targetChunkOrEntryId] : this.ids.filter((id2) => id2.startsWith(targetChunkOrEntryId + ":") || this.chunks.get(id2)?.name === targetChunkOrEntryId);
       if (!cids.length) return;
+      const q = encodeHashing(query, DIM);
+      for (const cid of cids) {
+        const i = this.pos.get(cid);
+        if (i === void 0) continue;
+        const base = i * DIM;
+        let dot = 0;
+        for (let d = 0; d < DIM; d++) dot += this.wFast[base + d] * q[d];
+        if (dot < -0.25) {
+          for (let d = 0; d < DIM; d++) this.wFast[base + d] = q[d];
+        }
+      }
       for (let s = 0; s < steps; s++) this.cortexReinforce(query, cids, []);
       await this.save();
     }
@@ -10430,6 +10449,7 @@ ${extracted}`;
     remoteBase = null;
     probed = false;
     preferLocalOnly = false;
+    lastMiss = null;
     listeners = /* @__PURE__ */ new Set();
     onChange(fn) {
       this.listeners.add(fn);
@@ -10585,11 +10605,31 @@ ${extracted}`;
     }
     async find(query, limit = 10, learn = true) {
       const rem = await this.postRemote("/eidola/bag/find", { query, limit, learn });
+      let res;
       if (rem && Array.isArray(rem.results)) {
         void this.local.find(query, limit, learn);
-        return rem;
+        res = rem;
+      } else {
+        res = await this.local.find(query, limit, learn);
       }
-      return this.local.find(query, limit, learn);
+      const qClean = String(query || "").trim();
+      if (qClean && res.outcome && (!res.outcome.clerk_ids || res.outcome.clerk_ids.length === 0)) {
+        this.lastMiss = { query: qClean, at: Date.now() };
+      } else if (res.outcome && res.outcome.clerk_ids && res.outcome.clerk_ids.length > 0) {
+        this.lastMiss = null;
+      }
+      return res;
+    }
+    /**
+     * Implicit behavioral reinforcement: if a user recently searched for a query that Clerk missed
+     * (zero literal overlap) and selects/opens a document within 90s, quietly reinforce that link.
+     */
+    async recordImplicitSelection(target, windowMs = 9e4) {
+      const miss = this.lastMiss;
+      if (!miss || !target || Date.now() - miss.at > windowMs) return { learned: false };
+      this.lastMiss = null;
+      await this.teach(miss.query, target, 6);
+      return { learned: true, query: miss.query, target };
     }
     async ask(question) {
       const rem = await this.postRemote("/eidola/bag/ask", { question });
@@ -12463,9 +12503,363 @@ pre.code{background:#181513;border:1px solid var(--edge);border-radius:8px;paddi
   // src/formula.ts
   init_src();
   init_council_core();
-  var FORMULA_HELPERS = /* @__PURE__ */ new Set(["sqrt", "abs", "round", "floor", "ceil", "min", "max", "sin", "cos", "tan", "log", "pow", "clamp", "lerp", "sum", "avg", "len", "upper", "lower", "trim", "join", "PI", "E", "true", "false", "null", "undefined", "NaN", "Infinity", "Math", "Number", "String", "Array", "Object", "Boolean", "if", "else", "then", "return", "const", "let", "var", "function", "new", "typeof", "in", "of"]);
+  var FORMULA_HELPERS = /* @__PURE__ */ new Set(["sqrt", "abs", "round", "floor", "ceil", "min", "max", "sin", "cos", "tan", "log", "pow", "clamp", "lerp", "sum", "avg", "len", "upper", "lower", "trim", "strip", "join", "concat", "contains", "PI", "E", "true", "false", "null", "undefined", "NaN", "Infinity", "Math", "Number", "String", "Array", "Object", "Boolean", "if", "else", "then", "return", "const", "let", "var", "function", "new", "typeof", "in", "of"]);
+  function sortedCompactExprJson(v) {
+    if (v === null || typeof v === "boolean" || typeof v === "string") return JSON.stringify(v);
+    if (typeof v === "number") return JSON.stringify(Object.is(v, -0) ? 0 : v);
+    if (Array.isArray(v)) return `[${v.map(sortedCompactExprJson).join(",")}]`;
+    if (typeof v === "object") {
+      const ks = Object.keys(v).sort();
+      return `{${ks.map((k) => `${JSON.stringify(k)}:${sortedCompactExprJson(v[k])}`).join(",")}}`;
+    }
+    return "null";
+  }
+  function litNode(value) {
+    return { op: "literal", value: typeof value === "number" && Object.is(value, -0) ? 0 : value };
+  }
+  function tokenizeJsExpr(expr) {
+    const toks = [];
+    let i = 0;
+    const n = expr.length;
+    while (i < n) {
+      const ch = expr[i];
+      if (/\s/.test(ch)) {
+        i++;
+        continue;
+      }
+      if (/[0-9]/.test(ch) || ch === "." && i + 1 < n && /[0-9]/.test(expr[i + 1])) {
+        const m = /^[0-9]*\.?[0-9]+(?:[eE][+-]?[0-9]+)?/.exec(expr.slice(i));
+        if (!m) return null;
+        const num2 = Number(m[0]);
+        if (!Number.isFinite(num2)) return null;
+        toks.push({ t: "num", v: num2 });
+        i += m[0].length;
+        continue;
+      }
+      if (ch === '"' || ch === "'") {
+        let s = "", j = i + 1;
+        while (j < n && expr[j] !== ch) {
+          if (expr[j] === "\\" && j + 1 < n) {
+            const nx = expr[j + 1];
+            s += nx === "n" ? "\n" : nx === "t" ? "	" : nx === "r" ? "\r" : nx;
+            j += 2;
+          } else {
+            s += expr[j++];
+          }
+        }
+        if (j >= n || expr[j] !== ch) return null;
+        toks.push({ t: "str", v: s });
+        i = j + 1;
+        continue;
+      }
+      const three = expr.slice(i, i + 3);
+      if (three === "===" || three === "!==") {
+        toks.push({ t: "op", v: three });
+        i += 3;
+        continue;
+      }
+      const two = expr.slice(i, i + 2);
+      if (["**", ">=", "<=", "&&", "||", "==", "!="].includes(two)) {
+        toks.push({ t: "op", v: two });
+        i += 2;
+        continue;
+      }
+      if ("+-*/()?,:><!%".includes(ch)) {
+        toks.push({ t: "op", v: ch });
+        i += 1;
+        continue;
+      }
+      if (/[A-Za-z_]/.test(ch)) {
+        const m = /^[A-Za-z_][A-Za-z0-9_]*/.exec(expr.slice(i));
+        if (!m) return null;
+        toks.push({ t: "id", v: m[0] });
+        i += m[0].length;
+        continue;
+      }
+      return null;
+    }
+    return toks;
+  }
+  function jsExprToCouncilExpr(jsExpr, vars) {
+    const toks = tokenizeJsExpr(String(jsExpr ?? "").trim());
+    if (!toks || !toks.length) return null;
+    const varSet = new Set(vars || []);
+    const singleVar = (vars || []).length === 1;
+    let pos = 0;
+    const peek = () => toks[pos] || null;
+    const take = () => toks[pos++] || null;
+    const matchOp = (op) => {
+      const tk = peek();
+      if (tk && tk.t === "op" && tk.v === op) {
+        pos++;
+        return true;
+      }
+      return false;
+    };
+    const makeVarNode = (name) => singleVar ? { op: "input" } : { op: "get", from: { op: "input" }, path: [name] };
+    const flattenBin = (opName, nodeA, nodeB) => {
+      const args = [];
+      if (nodeA.op === opName) args.push(...nodeA.args);
+      else args.push(nodeA);
+      if (nodeB.op === opName) args.push(...nodeB.args);
+      else args.push(nodeB);
+      return args.length <= 16 ? { op: opName, args } : { op: opName, args: [nodeA, nodeB] };
+    };
+    const parseTernary = (d) => {
+      if (d > 64) return null;
+      const cond = parseOr(d + 1);
+      if (!cond) return null;
+      if (matchOp("?")) {
+        const t = parseTernary(d + 1);
+        if (!t || !matchOp(":")) return null;
+        const f = parseTernary(d + 1);
+        if (!f) return null;
+        return { op: "if", test: cond, then: t, else: f };
+      }
+      return cond;
+    };
+    const parseOr = (d) => {
+      let left = parseAnd(d + 1);
+      if (!left) return null;
+      while (matchOp("||")) {
+        const right = parseAnd(d + 1);
+        if (!right) return null;
+        left = { op: "if", test: left, then: litNode(true), else: right };
+      }
+      return left;
+    };
+    const parseAnd = (d) => {
+      let left = parseEq(d + 1);
+      if (!left) return null;
+      while (matchOp("&&")) {
+        const right = parseEq(d + 1);
+        if (!right) return null;
+        left = { op: "if", test: left, then: right, else: litNode(false) };
+      }
+      return left;
+    };
+    const parseEq = (d) => {
+      let left = parseCmp(d + 1);
+      if (!left) return null;
+      while (true) {
+        if (matchOp("===") || matchOp("==")) {
+          const right = parseCmp(d + 1);
+          if (!right) return null;
+          left = { op: "eq", args: [left, right] };
+        } else if (matchOp("!==") || matchOp("!=")) {
+          const right = parseCmp(d + 1);
+          if (!right) return null;
+          left = { op: "if", test: { op: "eq", args: [left, right] }, then: litNode(false), else: litNode(true) };
+        } else break;
+      }
+      return left;
+    };
+    const parseCmp = (d) => {
+      let left = parseAdd(d + 1);
+      if (!left) return null;
+      while (true) {
+        if (matchOp(">")) {
+          const right = parseAdd(d + 1);
+          if (!right) return null;
+          left = { op: "gt", args: [left, right] };
+        } else if (matchOp("<")) {
+          const right = parseAdd(d + 1);
+          if (!right) return null;
+          left = { op: "gt", args: [right, left] };
+        } else if (matchOp(">=")) {
+          const right = parseAdd(d + 1);
+          if (!right) return null;
+          left = { op: "if", test: { op: "gt", args: [right, left] }, then: litNode(false), else: litNode(true) };
+        } else if (matchOp("<=")) {
+          const right = parseAdd(d + 1);
+          if (!right) return null;
+          left = { op: "if", test: { op: "gt", args: [left, right] }, then: litNode(false), else: litNode(true) };
+        } else break;
+      }
+      return left;
+    };
+    const parseAdd = (d) => {
+      let left = parseMul(d + 1);
+      if (!left) return null;
+      while (true) {
+        if (matchOp("+")) {
+          const right = parseMul(d + 1);
+          if (!right) return null;
+          left = flattenBin("add", left, right);
+        } else if (matchOp("-")) {
+          const right = parseMul(d + 1);
+          if (!right) return null;
+          left = { op: "sub", args: [left, right] };
+        } else break;
+      }
+      return left;
+    };
+    const parseMul = (d) => {
+      let left = parseUnary(d + 1);
+      if (!left) return null;
+      while (true) {
+        if (matchOp("*")) {
+          const right = parseUnary(d + 1);
+          if (!right) return null;
+          left = flattenBin("mul", left, right);
+        } else if (matchOp("/")) {
+          const right = parseUnary(d + 1);
+          if (!right) return null;
+          left = { op: "div", args: [left, right] };
+        } else if (matchOp("%")) {
+          return null;
+        } else break;
+      }
+      return left;
+    };
+    const parseUnary = (d) => {
+      if (d > 64) return null;
+      if (matchOp("+")) return parseUnary(d + 1);
+      if (matchOp("-")) {
+        const inner = parseUnary(d + 1);
+        if (!inner) return null;
+        if (inner.op === "literal" && typeof inner.value === "number") return litNode(-inner.value);
+        return { op: "sub", args: [litNode(0), inner] };
+      }
+      if (matchOp("!")) {
+        const inner = parseUnary(d + 1);
+        if (!inner) return null;
+        return { op: "if", test: inner, then: litNode(false), else: litNode(true) };
+      }
+      return parsePow(d + 1);
+    };
+    const parsePow = (d) => {
+      const base = parsePrimary(d + 1);
+      if (!base) return null;
+      if (matchOp("**")) {
+        const exp = parseUnary(d + 1);
+        if (!exp || exp.op !== "literal" || typeof exp.value !== "number" || !Number.isInteger(exp.value)) return null;
+        const e = exp.value;
+        if (e === 0) return litNode(1);
+        if (e === 1) return base;
+        if (e >= 2 && e <= 4) {
+          return { op: "mul", args: Array.from({ length: e }, () => JSON.parse(JSON.stringify(base))) };
+        }
+        return null;
+      }
+      return base;
+    };
+    const parseHelper = (name, args) => {
+      if (name === "min" && args.length >= 1) return { op: "min", args };
+      if (name === "max" && args.length >= 1) return { op: "max", args };
+      if (name === "sum" && args.length === 1) return { op: "sum", from: args[0] };
+      if (name === "len" && args.length === 1) return { op: "len", from: args[0] };
+      if (name === "lower" && args.length === 1) return { op: "lower", from: args[0] };
+      if ((name === "trim" || name === "strip") && args.length === 1) return { op: "strip", from: args[0] };
+      if (name === "concat" && args.length >= 1) return { op: "concat", args };
+      if (name === "contains" && args.length === 2) return { op: "contains", args };
+      if (name === "join" && (args.length === 1 || args.length === 2 && args[1].op === "literal" && typeof args[1].value === "string")) {
+        return { op: "join", from: args[0], separator: args.length === 2 ? args[1].value : ", " };
+      }
+      if (name === "abs" && args.length === 1) {
+        const x = args[0];
+        return { op: "if", test: { op: "gt", args: [litNode(0), x] }, then: { op: "sub", args: [litNode(0), JSON.parse(JSON.stringify(x))] }, else: JSON.parse(JSON.stringify(x)) };
+      }
+      if (name === "clamp" && args.length === 3) {
+        return { op: "min", args: [args[2], { op: "max", args: [args[1], args[0]] }] };
+      }
+      if (name === "lerp" && args.length === 3) {
+        return { op: "add", args: [args[0], { op: "mul", args: [{ op: "sub", args: [args[1], JSON.parse(JSON.stringify(args[0]))] }, args[2]] }] };
+      }
+      return null;
+    };
+    const parsePrimary = (d) => {
+      if (d > 64) return null;
+      const tk = take();
+      if (!tk) return null;
+      if (tk.t === "num" || tk.t === "str") return litNode(tk.v);
+      if (tk.t === "op" && tk.v === "(") {
+        const inner = parseTernary(d + 1);
+        if (!inner || !matchOp(")")) return null;
+        return inner;
+      }
+      if (tk.t === "id") {
+        if (tk.v === "true") return litNode(true);
+        if (tk.v === "false") return litNode(false);
+        if (tk.v === "null") return litNode(null);
+        if (tk.v === "PI") return litNode(Math.PI);
+        if (tk.v === "E") return litNode(Math.E);
+        if (matchOp("(")) {
+          const args = [];
+          if (!matchOp(")")) {
+            do {
+              const a = parseTernary(d + 1);
+              if (!a) return null;
+              args.push(a);
+            } while (matchOp(","));
+            if (!matchOp(")")) return null;
+          }
+          return parseHelper(tk.v, args);
+        }
+        if (varSet.has(tk.v)) return makeVarNode(tk.v);
+        return null;
+      }
+      return null;
+    };
+    const ast = parseTernary(0);
+    if (!ast || pos !== toks.length) return null;
+    try {
+      validateExpr(ast);
+      return { ast, src: sortedCompactExprJson(ast) };
+    } catch {
+      return null;
+    }
+  }
+  function decompileExprFormula(ast, ins = []) {
+    const singleName = ins.length === 1 ? ins[0] : "x";
+    const prec = (op) => ({ if: 1, eq: 2, gt: 2, add: 3, sub: 3, mul: 4, div: 4 })[op] || 9;
+    const go = (e, parentPrec = 0) => {
+      if (!e || typeof e !== "object") return "?";
+      const op = e.op;
+      if (op === "input") return singleName;
+      if (op === "item") return "item";
+      if (op === "literal") return typeof e.value === "string" ? JSON.stringify(e.value) : String(e.value);
+      if (op === "get") {
+        const base = e.from?.op === "input" ? "" : go(e.from, 9) + ".";
+        return base + (e.path || []).join(".");
+      }
+      if (op === "add" || op === "mul") {
+        const sym = op === "add" ? " + " : " * ";
+        const txt = (e.args || []).map((a) => go(a, prec(op))).join(sym);
+        return prec(op) < parentPrec ? `(${txt})` : txt;
+      }
+      if (op === "sub" || op === "div" || op === "gt" || op === "eq") {
+        const sym = { sub: " - ", div: " / ", gt: " > ", eq: " == " }[op];
+        const txt = `${go(e.args?.[0], prec(op))}${sym}${go(e.args?.[1], prec(op) + 0.1)}`;
+        return prec(op) < parentPrec ? `(${txt})` : txt;
+      }
+      if (op === "if") {
+        const txt = `if ${go(e.test, 1)} then ${go(e.then, 1)} else ${go(e.else, 1)}`;
+        return 1 < parentPrec ? `(${txt})` : txt;
+      }
+      if (op === "min" || op === "max" || op === "concat" || op === "contains") {
+        return `${op}(${(e.args || []).map((a) => go(a, 0)).join(", ")})`;
+      }
+      if (op === "sum" || op === "len" || op === "lower" || op === "strip" || op === "lines" || op === "unique" || op === "sort") {
+        return `${op}(${go(e.from, 0)})`;
+      }
+      if (op === "join") return `join(${go(e.from, 0)}, ${JSON.stringify(e.separator ?? ", ")})`;
+      return op;
+    };
+    return go(ast, 0);
+  }
   function extractFormulaSource(u) {
-    const src = u?.body?.["@"] === "host/1" ? String(u.body.src ?? "") : "";
+    if (u?.body?.["@"] !== "host/1") return null;
+    if (u.body.lang === "council-expr/1") {
+      try {
+        const ast = JSON.parse(String(u.body.src ?? ""));
+        const ins = (u.ports || []).filter((p) => p.dir === "in").map((p) => p.name);
+        return decompileExprFormula(ast, ins);
+      } catch {
+        return null;
+      }
+    }
+    const src = String(u.body.src ?? "");
     const m = src.match(/^\/\/\s*@formula:\s*(.+)$/m);
     return m ? m[1].trim() : null;
   }
@@ -12484,11 +12878,11 @@ pre.code{background:#181513;border:1px solid var(--edge);border-radius:8px;paddi
       return `__STR${idx}__`;
     });
     const hasWordOp = /\b(times|multiplied\s+by|divided\s+by|over|plus|minus|squared|cubed|to\s+the\s+power\s+of|percent\s+of|mod|modulo|equals|is\s+equal\s+to|not\s+equal\s+to|greater\s+than|more\s+than|less\s+than|at\s+least|at\s+most|if\s+.+\s+then)\b/i.test(s);
-    const hasSymOp = /[+\-*/%^<>=?!×÷]|%\s*of\b|\b(sqrt|abs|round|floor|ceil|min|max|sin|cos|tan|log|pow|clamp|lerp|sum|avg|len|upper|lower|trim|join)\s*\(/i.test(s);
+    const hasSymOp = /[+\-*/%^<>=?!×÷]|%\s*of\b|\b(sqrt|abs|round|floor|ceil|min|max|sin|cos|tan|log|pow|clamp|lerp|sum|avg|len|upper|lower|trim|strip|join|concat|contains)\s*\(/i.test(s);
     const hasOp = !isNum && (hasWordOp || hasSymOp);
     s = s.replace(/\bmultiplied\s+by\b/gi, " * ").replace(/\btimes\b/gi, " * ").replace(/×/g, " * ").replace(/\bdivided\s+by\b/gi, " / ").replace(/\bover\b/gi, " / ").replace(/÷/g, " / ").replace(/\bpercent\s+of\b/gi, " * 0.01 * ").replace(/%\s*of\b/gi, " * 0.01 * ").replace(/\bplus\b/gi, " + ").replace(/\bminus\b/gi, " - ").replace(/\bsquared\b/gi, " ** 2 ").replace(/\bcubed\b/gi, " ** 3 ").replace(/\bto\s+the\s+power\s+of\b/gi, " ** ").replace(/\^/g, " ** ").replace(/\bmod(?:ulo)?\b/gi, " % ").replace(/\bgreater\s+than\s+or\s+equal\s+to\b/gi, " >= ").replace(/\bat\s+least\b/gi, " >= ").replace(/\bless\s+than\s+or\s+equal\s+to\b/gi, " <= ").replace(/\bat\s+most\b/gi, " <= ").replace(/\bgreater\s+than\b/gi, " > ").replace(/\bmore\s+than\b/gi, " > ").replace(/\bless\s+than\b/gi, " < ").replace(/\bis\s+equal\s+to\b/gi, " === ").replace(/\bnot\s+equal\s+to\b/gi, " !== ").replace(/\bequals\b/gi, " === ").replace(/\band\b/gi, " && ").replace(/\bor\b/gi, " || ").replace(/\bnot\b/gi, " !");
     for (let k = 0; k < 4; k++) {
-      const next = s.replace(/\bif\s+([^?:()]+?(?:\([^()]*\)[^?:()]*)*?)\s+then\s+([^?:()]+?(?:\([^()]*\)[^?:()]*)*?)\s+else\s+([^),]+)/i, "(( $1 ) ? ( $2 ) : ( $3 ))");
+      const next = s.replace(/\bif\s+(.+?)\s+then\s+(.+?)\s+else\s+([^,)]+(?:\([^()]*\)[^,)]*)*)/i, "(( $1 ) ? ( $2 ) : ( $3 ))");
       if (next === s) break;
       s = next;
     }
@@ -12540,6 +12934,17 @@ pre.code{background:#181513;border:1px solid var(--edge);border-radius:8px;paddi
         expr = parts.length ? parts.join(" + ") : JSON.stringify(parsed.raw);
       } else {
         expr = JSON.stringify(parsed.raw);
+      }
+    }
+    if (parsed.hasOp || parsed.isNum || vars.length === 1 && parsed.raw.trim() === vars[0] || vars.length === 0) {
+      const compiledExpr = jsExprToCouncilExpr(expr, vars);
+      if (compiledExpr) {
+        return leaf(
+          "pure",
+          { "@": "host/1", lang: "council-expr/1", src: compiledExpr.src },
+          [...vars.map((v) => port(v, "in", "any")), port("out", "out", "any")],
+          []
+        );
       }
     }
     const issues = vetSource(expr, 1e3);
@@ -15858,6 +16263,20 @@ ${esc4(JSON.stringify(this.inspected, null, 2))}</pre>` : `<div class="note" sty
           }
           return;
         }
+        const headEl = e.target.closest("[data-open-head]");
+        if (headEl) {
+          const name = headEl.dataset.openHead;
+          const imp = await BAG.recordImplicitSelection(name);
+          if (imp.learned) {
+            this.$("#q-find").value = imp.query;
+            await this.runSearch(imp.query);
+            this.setStat(`\u26A1 Learned implicit link: '${imp.query}' \u2192 ${name}`);
+          } else {
+            this.$("#q-find").value = name.replace(/\.[^.]+$/, "");
+            await this.runSearch(this.$("#q-find").value);
+          }
+          return;
+        }
         const placeBtn = e.target.closest("[data-place-q]");
         if (placeBtn) {
           const q = placeBtn.dataset.placeQ;
@@ -15946,7 +16365,7 @@ ${esc4(JSON.stringify(this.inspected, null, 2))}</pre>` : `<div class="note" sty
       const heads = st.heads || [];
       this.$("#head-cnt").textContent = `${heads.length} current`;
       this.$("#heads-list").innerHTML = heads.length ? heads.map(
-        (h) => `<div style="display:flex;justify-content:space-between;gap:6px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04)">
+        (h) => `<div data-open-head="${esc4(h.name)}" style="display:flex;justify-content:space-between;gap:6px;padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer;border-radius:4px" title="Click to open/search (if you just had a missed search, Hermione quietly links that codeword here!)">
             <span style="color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc4(h.entry_id)}">${esc4(h.name)}${h.parent_id ? ` <span style="color:#a78bfa" title="Revision of ${esc4(h.parent_id)}">\u21BBrev</span>` : ""}</span>
             <span class="pres-tag ${h.presence === "vaulted" ? "vaulted" : ""}">${esc4(h.where || h.presence)}</span>
           </div>`
@@ -17896,6 +18315,482 @@ return (i, ctx) => {
     document.body.appendChild(wrap);
   }
 
+  // src/bazaar-recipe.ts
+  var BAZAAR_PAYLOAD_ID = "eidola-chip-payload";
+  function escHtml3(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[c]);
+  }
+  function safeScriptJson(v) {
+    return JSON.stringify(v, null, 2).replace(/<\//g, "<\\/").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+  }
+  function buildBazaarRecipeHtml(pkg) {
+    const cleanPkg = {
+      "@": "eidola-chip/1",
+      label: String(pkg.label || "Eidola Recipe"),
+      ...pkg.kind ? { kind: String(pkg.kind) } : {},
+      unitId: String(pkg.unitId || ""),
+      seam: pkg.seam || {},
+      badge: pkg.badge || { tone: "pure", label: "core \xB7 pure", detail: "Content-addressed Eidola unit." },
+      workspace: pkg.workspace,
+      ...pkg.presetValues && Object.keys(pkg.presetValues).length ? { presetValues: pkg.presetValues } : {}
+    };
+    const title = cleanPkg.label;
+    const shortId = cleanPkg.unitId.startsWith("sha256:") ? cleanPkg.unitId.slice(7, 19) : cleanPkg.unitId.startsWith("unit:") ? cleanPkg.unitId.slice(5, 17) : cleanPkg.unitId.slice(0, 12);
+    const payload = safeScriptJson(cleanPkg);
+    return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>${escHtml3(title)} \xB7 Eidola Bazaar Recipe</title>
+<style>
+:root{--bg:#1c1917;--card:#26221f;--well:#161311;--ink:#f5f5f4;--ink2:#d6d3d1;--ink3:#a8a29e;--ink4:#78716c;--amber:#fbbf24;--ok:#6ee7b7;--no:#fda4af;--edge:rgba(168,162,158,.24);--mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 18% -10%,rgba(251,191,36,.09),transparent),var(--bg);color:var(--ink);font:14px/1.5 var(--sans);display:flex;align-items:center;justify-content:center;padding:24px}
+.shell{width:min(680px,100%);background:var(--card);border:1px solid var(--edge);border-radius:16px;box-shadow:0 28px 80px rgba(0,0,0,.55);overflow:hidden}
+.hd{padding:18px 22px 14px;border-bottom:1px solid var(--edge);background:rgba(20,17,15,.7);display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.eyebrow{font:600 10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
+h1{margin:4px 0 6px;font-size:21px;font-weight:600;letter-spacing:-.01em}
+.badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font:10.5px var(--mono)}
+.pill{padding:2px 8px;border-radius:999px;border:1px solid var(--edge);background:rgba(255,255,255,.04);color:var(--ink2)}
+.pill.seam{color:var(--ok);border-color:rgba(110,231,183,.38);background:rgba(16,185,129,.1)}
+.pill.warn{color:var(--amber);border-color:rgba(251,191,36,.38);background:rgba(251,191,36,.1)}
+.body{padding:20px 22px;display:flex;flex-direction:column;gap:16px}
+.sec-h{font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink4);margin-bottom:8px}
+.ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font:600 11px var(--mono);color:var(--ink2);display:flex;justify-content:space-between}
+.field label span{color:var(--ink4);font-weight:400}
+.field input,.field textarea{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--edge);background:var(--well);color:var(--ink);font:13px var(--mono);outline:none}
+.field input:focus,.field textarea:focus{border-color:var(--amber)}
+.outs{display:flex;flex-direction:column;gap:10px}
+.out-card{background:var(--well);border:1px solid rgba(251,191,36,.28);border-radius:11px;padding:14px 16px}
+.out-lbl{font:600 10.5px var(--mono);color:var(--ink3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.out-num{font:600 32px/1.15 var(--mono);color:var(--amber);word-break:break-word}
+.out-pre{margin:0;font:12px/1.5 var(--mono);color:var(--ink2);white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto}
+.out-img{max-width:100%;max-height:300px;border-radius:8px;display:block}
+.val-scene svg{width:100%;height:auto;border-radius:8px;display:block}
+.err{color:var(--no);font:12px var(--mono)}
+.expr-line{font:11.5px var(--mono);color:var(--ink3);background:rgba(0,0,0,.25);padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.06);overflow:auto}
+.ft{padding:12px 22px;border-top:1px solid var(--edge);background:rgba(20,17,15,.55);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font:11px var(--mono);color:var(--ink4)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 11.5px var(--mono);padding:6px 12px;border-radius:8px;border:1px solid var(--edge);background:#302b27;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--amber);color:var(--amber)}
+button.pri{background:var(--amber);border-color:var(--amber);color:#181410}
+button.pri:hover{background:#fcd34d;color:#181410}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="hd">
+    <div>
+      <div class="eyebrow">\u2B21 Eidola Bazaar Recipe \xB7 Offline Self-Booting Chip</div>
+      <h1 id="r-title">${escHtml3(title)}</h1>
+      <div class="badges">
+        <span class="pill seam" id="r-seam">${escHtml3(cleanPkg.badge.label)}</span>
+        <span class="pill" title="${escHtml3(cleanPkg.unitId)}">unit ${escHtml3(shortId)}</span>
+        <span class="pill" id="r-lang">loading\u2026</span>
+      </div>
+    </div>
+    <div class="acts">
+      <button id="b-copy" class="pri">Copy eidola-chip/1 JSON</button>
+    </div>
+  </header>
+  <main class="body">
+    <div id="r-expr" class="expr-line" style="display:none"></div>
+    <div id="r-note" style="font-size:12px;color:var(--ink3)">${escHtml3(cleanPkg.badge.detail)}</div>
+    <section id="r-in-sec" style="display:none">
+      <div class="sec-h">Inputs</div>
+      <div class="ins" id="r-ins"></div>
+    </section>
+    <section>
+      <div class="sec-h">Live Output</div>
+      <div class="outs" id="r-outs"></div>
+    </section>
+  </main>
+  <footer class="ft">
+    <span>Runs offline anywhere \xB7 Drag this <code>.html</code> file onto any Eidola Base or Home canvas to import its exact Merkle closure.</span>
+  </footer>
+</div>
+<script type="application/vnd.eidola-chip+json" id="${BAZAAR_PAYLOAD_ID}">${payload}<\/script>
+<script>
+(() => {
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const rawEl = document.getElementById(${JSON.stringify(BAZAAR_PAYLOAD_ID)});
+  const rawJson = rawEl.textContent.trim();
+  const pkg = JSON.parse(rawJson);
+  const ws = pkg.workspace || {};
+  const PRIM_PORTS = {
+    "core.const": [["out", "out", "any"]],
+    "core.source": [["out", "out", "any"]],
+    "core.add": [["a", "in", "num"], ["b", "in", "num"], ["out", "out", "num"]],
+    "core.sub": [["a", "in", "num"], ["b", "in", "num"], ["out", "out", "num"]],
+    "core.mul": [["a", "in", "num"], ["b", "in", "num"], ["out", "out", "num"]],
+    "core.neg": [["a", "in", "num"], ["out", "out", "num"]],
+    "core.gt": [["a", "in", "num"], ["b", "in", "num"], ["out", "out", "bool"]],
+    "core.lt": [["a", "in", "num"], ["b", "in", "num"], ["out", "out", "bool"]],
+    "core.not": [["a", "in", "bool"], ["out", "out", "bool"]],
+    "core.and": [["a", "in", "bool"], ["b", "in", "bool"], ["out", "out", "bool"]],
+    "core.or": [["a", "in", "bool"], ["b", "in", "bool"], ["out", "out", "bool"]],
+    "core.if": [["c", "in", "bool"], ["a", "in", "any"], ["b", "in", "any"], ["out", "out", "any"]],
+    "core.eq": [["a", "in", "any"], ["b", "in", "any"], ["out", "out", "bool"]],
+    "core.abs": [["a", "in", "num"], ["out", "out", "num"]],
+    "core.min": [["a", "in", "num"], ["b", "in", "num"], ["out", "out", "num"]],
+    "core.max": [["a", "in", "num"], ["b", "in", "num"], ["out", "out", "num"]],
+    "core.floor": [["a", "in", "num"], ["out", "out", "num"]],
+    "core.list2": [["a", "in", "any"], ["b", "in", "any"], ["out", "out", "list"]],
+    "core.len": [["a", "in", "any"], ["out", "out", "num"]],
+    "core.concat": [["a", "in", "str"], ["b", "in", "str"], ["out", "out", "str"]],
+  };
+  const normPort = (p) => Array.isArray(p)
+    ? { name: p[0], dir: p[1], shape: p[2] || "any", frame: p[3] || null }
+    : (p && typeof p === "object" ? { name: p.name, dir: p.dir, shape: p.shape || "any", frame: p.frame || null } : p);
+  const normWire = (w) => Array.isArray(w) ? { from: w[0], to: w[1] } : w;
+  const normGraph = (g) => g ? { panes: g.panes || {}, wires: (g.wires || []).map(normWire) } : null;
+  const normUnit = (raw) => {
+    if (!raw || typeof raw !== "object") return null;
+    if (raw.body || raw.cls) {
+      return {
+        cls: raw.cls,
+        ports: (raw.ports || []).map(normPort),
+        powers: raw.powers || [],
+        body: raw.body || null,
+        graph: normGraph(raw.graph),
+      };
+    }
+    if (raw.leaf || raw.host) {
+      const h = raw.leaf || raw.host;
+      return {
+        cls: h.cls || "pure",
+        ports: (h.ports || []).map(normPort),
+        powers: h.powers || [],
+        body: h.body || { "@": "host/1", lang: h.lang, src: h.src },
+        graph: null,
+      };
+    }
+    if (raw.prim) {
+      const op = raw.prim;
+      const cls = op === "core.source" ? "source" : (op === "core.delay" || op === "core.sum" || op === "core.hist") ? "delay" : op === "core.effect" ? "effect" : "pure";
+      const ps = (PRIM_PORTS[op] || [["out", "out", "any"]]).map((p) => normPort(p));
+      return { cls, ports: ps, powers: [], body: { "@": "prim/1", op }, graph: null };
+    }
+    if (raw.container || raw.draft) {
+      const c = raw.container || raw.draft;
+      return {
+        cls: "container",
+        ports: (c.ports || []).map(normPort),
+        powers: [],
+        body: null,
+        graph: normGraph(c.graph),
+      };
+    }
+    return raw;
+  };
+  const units = {};
+  for (const [k, v] of Object.entries(ws.units || {})) units[k] = normUnit(v);
+  const rootPane = (ws.root && ws.root.panes && (ws.root.panes.chip || Object.values(ws.root.panes)[0])) || null;
+  const rootUnit = rootPane ? units[rootPane.unit] : null;
+  const langEl = document.getElementById("r-lang");
+  const exprEl = document.getElementById("r-expr");
+
+  // Full 27-op zero-eval council-expr/1 interpreter (mirrors core/src/exprhost.ts)
+  function sameVal(a, b) {
+    if (Object.is(a, b)) return true;
+    if (typeof a !== typeof b || a === null || b === null) return false;
+    if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => sameVal(x, b[i]));
+    if (typeof a === "object" && typeof b === "object") {
+      const ka = Object.keys(a).sort(), kb = Object.keys(b).sort();
+      return ka.length === kb.length && ka.every((k, i) => k === kb[i] && sameVal(a[k], b[k]));
+    }
+    return false;
+  }
+  function evalExpr(expr, data) {
+    let steps = 2048;
+    const num = (v) => { if (typeof v !== "number" || !Number.isFinite(v)) throw new Error("Expected number"); return v; };
+    const seq = (v) => { if (!Array.isArray(v)) throw new Error("Expected list"); return v; };
+    const txt = (v) => { if (typeof v !== "string") throw new Error("Expected text"); return v; };
+    const go = (e, d, item, depth) => {
+      if (--steps < 0) throw new Error("Step budget exceeded");
+      if (depth > 4) throw new Error("Call depth exceeded");
+      const sub = (x) => go(x, d, item, depth);
+      const op = e.op;
+      if (op === "input") return d;
+      if (op === "item") return item;
+      if (op === "literal") return e.value;
+      if (op === "get") {
+        let cur = sub(e.from);
+        for (const k of e.path) {
+          if (cur && typeof cur === "object" && Object.prototype.hasOwnProperty.call(cur, k)) cur = cur[k];
+          else throw new Error("Missing field " + k);
+        }
+        return cur;
+      }
+      if (op === "map") return seq(sub(e.from)).map((x) => go(e.body, d, x, depth));
+      if (op === "filter") return seq(sub(e.from)).filter((x) => go(e.body, d, x, depth) === true);
+      if (op === "object") {
+        const o = {};
+        for (const [k, child] of Object.entries(e.fields)) o[k] = sub(child);
+        return o;
+      }
+      if (op === "call") {
+        const u = units[e.unit];
+        if (!u || !u.body || u.body.lang !== "council-expr/1") throw new Error("Declared unit not bundled: " + e.unit);
+        return go(JSON.parse(u.body.src), sub(e.input), undefined, depth + 1);
+      }
+      if (op === "if") return sub(sub(e.test) === true ? e.then : e.else);
+      if (e.args) {
+        const xs = e.args.map(sub);
+        if (op === "add") return xs.reduce((a, x) => a + num(x), 0);
+        if (op === "sub") return num(xs[0]) - num(xs[1]);
+        if (op === "mul") return xs.reduce((a, x) => a * num(x), 1);
+        if (op === "div") { const den = num(xs[1]); if (den === 0) throw new Error("Division by zero"); return num(xs[0]) / den; }
+        if (op === "min") return Math.min(...xs.map(num));
+        if (op === "max") return Math.max(...xs.map(num));
+        if (op === "concat") return xs.map(txt).join("");
+        if (op === "contains") {
+          const [h, n] = xs;
+          if (typeof h === "string") return h.includes(txt(n));
+          if (Array.isArray(h)) return h.some((y) => sameVal(y, n));
+          if (h && typeof h === "object") return typeof n === "string" && n in h;
+          return false;
+        }
+        if (op === "eq") return sameVal(xs[0], xs[1]);
+        if (op === "gt") return num(xs[0]) > num(xs[1]);
+      }
+      const x = sub(e.from);
+      if (op === "sum") return seq(x).reduce((a, y) => a + num(y), 0);
+      if (op === "len") return typeof x === "string" || Array.isArray(x) ? x.length : (x && typeof x === "object" ? Object.keys(x).length : 0);
+      if (op === "lower") return txt(x).toLowerCase();
+      if (op === "strip") return txt(x).trim();
+      if (op === "lines") return txt(x).split(/\\r\\n|\\r|\\n/);
+      if (op === "join") return seq(x).map(txt).join(e.separator);
+      if (op === "unique") return [...new Map(seq(x).map((y) => [JSON.stringify(y), y])).values()];
+      if (op === "sort") return [...seq(x)].sort((a, b) => JSON.stringify(a) < JSON.stringify(b) ? -1 : 1);
+      throw new Error("Unsupported op: " + op);
+    };
+    return go(expr, data, undefined, 0);
+  }
+
+  function runPrim(op, inp, cfg) {
+    const n = (v) => (typeof v === "number" ? v : NaN);
+    if (op === "core.const") return { out: cfg };
+    if (op === "core.add") return { out: n(inp.a) + n(inp.b) };
+    if (op === "core.sub") return { out: n(inp.a) - n(inp.b) };
+    if (op === "core.mul") return { out: n(inp.a) * n(inp.b) };
+    if (op === "core.neg") return { out: -n(inp.a) };
+    if (op === "core.gt") return { out: n(inp.a) > n(inp.b) };
+    if (op === "core.lt") return { out: n(inp.a) < n(inp.b) };
+    if (op === "core.not") return { out: !inp.a };
+    if (op === "core.and") return { out: Boolean(inp.a) && Boolean(inp.b) };
+    if (op === "core.or") return { out: Boolean(inp.a) || Boolean(inp.b) };
+    if (op === "core.if") return { out: inp.c ? inp.a : inp.b };
+    if (op === "core.eq") return { out: sameVal(inp.a, inp.b) };
+    if (op === "core.abs") return { out: Math.abs(n(inp.a)) };
+    if (op === "core.min") return { out: Math.min(n(inp.a), n(inp.b)) };
+    if (op === "core.max") return { out: Math.max(n(inp.a), n(inp.b)) };
+    if (op === "core.floor") return { out: Math.floor(n(inp.a)) };
+    if (op === "core.list2") return { out: [inp.a, inp.b] };
+    if (op === "core.len") return { out: Array.isArray(inp.a) ? inp.a.length : 0 };
+    if (op === "core.concat") return { out: String(inp.a ?? "") + String(inp.b ?? "") };
+    return {};
+  }
+
+  function runUnit(u, inp, cfg) {
+    if (!u) return { _err: "Unit not found in closure" };
+    const ins = (u.ports || []).filter((p) => p.dir === "in");
+    const outs = (u.ports || []).filter((p) => p.dir === "out");
+    if (u.cls === "container" && u.graph) {
+      const vals = {};
+      const panes = u.graph.panes || {};
+      const wires = u.graph.wires || [];
+      for (const w of wires) {
+        if (w.from[0] === "@in" && Object.prototype.hasOwnProperty.call(inp, w.from[1])) {
+          vals[w.to[0] + "." + w.to[1]] = inp[w.from[1]];
+        }
+      }
+      const pending = new Set(Object.keys(panes));
+      for (let pass = 0; pass < Object.keys(panes).length + 2 && pending.size; pass++) {
+        for (const occ of [...pending]) {
+          const p = panes[occ], cu = units[p.unit];
+          if (!cu || cu.cls === "source" || cu.cls === "delay" || cu.cls === "effect") { pending.delete(occ); continue; }
+          const ci = {};
+          let ready = true;
+          for (const pr of (cu.ports || []).filter((x) => x.dir === "in")) {
+            const w = wires.find((x) => x.to[0] === occ && x.to[1] === pr.name);
+            if (!w) continue;
+            const k = w.from[0] === "@in" ? null : w.from[0] + "." + w.from[1];
+            const srcVal = w.from[0] === "@in" ? inp[w.from[1]] : vals[k];
+            if (srcVal === undefined) { ready = false; break; }
+            ci[pr.name] = srcVal;
+          }
+          if (!ready && pass < Object.keys(panes).length) continue;
+          const res = runUnit(cu, ci, p.config);
+          for (const [ok, ov] of Object.entries(res)) vals[occ + "." + ok] = ov;
+          pending.delete(occ);
+        }
+      }
+      const out = {};
+      for (const w of wires) {
+        if (w.to[0] === "@out") out[w.to[1]] = vals[w.from[0] + "." + w.from[1]];
+      }
+      return out;
+    }
+    const b = u.body || {};
+    if (b["@"] === "prim/1") return runPrim(b.op, inp, cfg);
+    if (b["@"] === "host/1" && b.lang === "council-expr/1") {
+      if (ins.length === 1 && !(ins[0].name in inp)) return {};
+      if (ins.length > 1 && ins.some((p) => !(p.name in inp))) return {};
+      const data = ins.length === 0 ? null : ins.length === 1 ? inp[ins[0].name] : inp;
+      const val = evalExpr(JSON.parse(b.src), data);
+      if (outs.length === 1) return { [outs[0].name]: val };
+      return val && typeof val === "object" ? val : (outs.length ? { [outs[0].name]: val } : {});
+    }
+    if (b["@"] === "host/1" && (b.lang === "js" || b.lang === "js/sandbox-1")) {
+      const fn = new Function(b.src)();
+      return fn(inp, { config: cfg }) || {};
+    }
+    return { _info: "This unit relies on an external door/runtime. Drag this .html onto Eidola Base or Home to run it live." };
+  }
+
+  function renderScene(v) {
+    const w = Math.max(40, Math.min(800, Number(v.w) || 240));
+    const h = Math.max(40, Math.min(600, Number(v.h) || 120));
+    const bg = String(v.bg || "#151210");
+    const list = Array.isArray(v.shapes) ? v.shapes : Array.isArray(v.items) ? v.items : [];
+    const els = list.slice(0, 160).map((sh) => {
+      const t = String(sh.t || sh.type || sh.k || sh.kind || "").toLowerCase();
+      const sw = sh.strokeWidth ?? sh.sw;
+      const attrs = (sh.fill !== undefined ? ' fill="' + esc(sh.fill) + '"' : "")
+        + (sh.stroke !== undefined ? ' stroke="' + esc(sh.stroke) + '"' : "")
+        + (sw !== undefined ? ' stroke-width="' + esc(sw) + '"' : "");
+      if (t === "rect") return '<rect x="' + (sh.x||0) + '" y="' + (sh.y||0) + '" width="' + (sh.w||0) + '" height="' + (sh.h||0) + '" rx="' + (sh.rx||0) + '"' + attrs + '/>';
+      if (t === "circle") return '<circle cx="' + (sh.cx||0) + '" cy="' + (sh.cy||0) + '" r="' + (sh.r||0) + '"' + attrs + '/>';
+      if (t === "line") return '<line x1="' + (sh.x1||0) + '" y1="' + (sh.y1||0) + '" x2="' + (sh.x2||0) + '" y2="' + (sh.y2||0) + '"' + attrs + '/>';
+      if (t === "path") return '<path d="' + esc(sh.d||"") + '"' + attrs + '/>';
+      if (t === "text") return '<text x="' + (sh.x||0) + '" y="' + (sh.y||0) + '" font-size="' + (sh.size||12) + '" font-family="ui-monospace,monospace"' + (sh.fill ? ' fill="' + esc(sh.fill) + '"' : ' fill="#efedeb"') + '>' + esc(sh.text||"") + '</text>';
+      return "";
+    }).join("");
+    return '<div class="val-scene"><svg viewBox="0 0 ' + w + ' ' + h + '" style="background:' + esc(bg) + '">' + els + '</svg></div>';
+  }
+
+  function renderVal(v) {
+    if (v === undefined) return '<div class="out-pre" style="color:var(--ink4)">\u2014 (waiting for input)</div>';
+    if (v && typeof v === "object" && v["@"] === "scene/1") return renderScene(v);
+    if (v && typeof v === "object" && (v["@"] === "image" || v["@"] === "image/1") && typeof v.src === "string") {
+      return '<img class="out-img" alt="" src="' + esc(v.src) + '"/>';
+    }
+    if (typeof v === "number") return '<div class="out-num">' + esc(Number.isInteger(v) ? v : +v.toFixed(6)) + '</div>';
+    if (typeof v === "boolean") return '<div class="out-num" style="color:' + (v ? "var(--ok)" : "var(--no)") + '">' + (v ? "\u25CF true" : "\u25CB false") + '</div>';
+    if (typeof v === "string") return '<pre class="out-pre">' + esc(v) + '</pre>';
+    return '<pre class="out-pre">' + esc(JSON.stringify(v, null, 2)) + '</pre>';
+  }
+
+  function parseInput(raw) {
+    const s = String(raw).trim();
+    if (s === "") return undefined;
+    if (s === "true") return true;
+    if (s === "false") return false;
+    if (s === "null") return null;
+    if (/^[-+]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[-+]?\\d+)?$/i.test(s)) return Number(s);
+    if ((s.startsWith("[") || s.startsWith("{")) && s.length <= 16000) {
+      try { return JSON.parse(s); } catch {}
+    }
+    return raw;
+  }
+
+  const b = (rootUnit && rootUnit.body) || {};
+  langEl.textContent = b.lang ? b.lang : (b["@"] || (rootUnit && rootUnit.cls) || "unit");
+  if (b["@"] === "host/1" && b.lang === "council-expr/1") {
+    exprEl.style.display = "";
+    exprEl.textContent = "council-expr/1 AST \xB7 zero eval \xB7 bit-identical in TS Core & Python Oracle";
+  }
+
+  const ins = ((rootUnit && rootUnit.ports) || []).filter((p) => p.dir === "in");
+  const outs = ((rootUnit && rootUnit.ports) || []).filter((p) => p.dir === "out");
+  const preset = pkg.presetValues || {};
+  const inValues = {};
+  const inHost = document.getElementById("r-ins");
+  const outHost = document.getElementById("r-outs");
+
+  if (ins.length) {
+    document.getElementById("r-in-sec").style.display = "";
+    ins.forEach((p, idx) => {
+      const def = Object.prototype.hasOwnProperty.call(preset, p.name)
+        ? preset[p.name]
+        : (p.shape === "str" ? "hello" : p.shape === "bool" ? true : (idx + 2));
+      inValues[p.name] = def;
+      const div = document.createElement("div");
+      div.className = "field";
+      const valStr = typeof def === "object" ? JSON.stringify(def) : String(def);
+      div.innerHTML = '<label>' + esc(p.name) + '<span>' + esc(p.shape || "any") + '</span></label><input data-in="' + esc(p.name) + '" value="' + esc(valStr) + '"/>';
+      inHost.appendChild(div);
+      div.querySelector("input").addEventListener("input", (e) => {
+        const parsed = parseInput(e.target.value);
+        if (parsed === undefined) delete inValues[p.name];
+        else inValues[p.name] = parsed;
+        evalAndPaint();
+      });
+    });
+  }
+
+  function evalAndPaint() {
+    try {
+      const res = runUnit(rootUnit, inValues, rootPane ? rootPane.config : undefined) || {};
+      if (res._err || res._info) {
+        outHost.innerHTML = '<div class="out-card"><div class="' + (res._err ? "err" : "out-pre") + '">' + esc(res._err || res._info) + '</div></div>';
+        return;
+      }
+      const keys = outs.length ? outs.map((p) => p.name) : Object.keys(res);
+      outHost.innerHTML = keys.map((k) =>
+        '<div class="out-card"><div class="out-lbl">' + esc(k) + '</div>' + renderVal(res[k]) + '</div>'
+      ).join("") || '<div class="out-card"><div class="out-pre">No outputs</div></div>';
+    } catch (err) {
+      outHost.innerHTML = '<div class="out-card"><div class="err">' + esc(err && err.message ? err.message : err) + '</div></div>';
+    }
+  }
+
+  document.getElementById("b-copy").addEventListener("click", async (e) => {
+    try {
+      await navigator.clipboard.writeText(rawJson);
+      e.target.textContent = "Copied eidola-chip/1!";
+      setTimeout(() => { e.target.textContent = "Copy eidola-chip/1 JSON"; }, 1800);
+    } catch {
+      prompt("Copy eidola-chip/1 JSON:", rawJson);
+    }
+  });
+
+  evalAndPaint();
+})();
+<\/script>
+</body>
+</html>
+`;
+  }
+  function extractBazaarChipFromHtml(html) {
+    const s = String(html ?? "");
+    if (!s || !s.includes(BAZAAR_PAYLOAD_ID) && !s.includes("application/vnd.eidola-chip+json")) {
+      return null;
+    }
+    const m = s.match(new RegExp(`<script[^>]*id=["']${BAZAAR_PAYLOAD_ID}["'][^>]*>([\\s\\S]*?)<\\/script>`, "i")) || s.match(/<script[^>]*type=["']application\/vnd\.eidola-chip\+json["'][^>]*>([\s\S]*?)<\/script>/i);
+    if (!m) return null;
+    try {
+      const raw = m[1].replace(/<\\\//g, "</").trim();
+      const pkg = JSON.parse(raw);
+      if (pkg && typeof pkg === "object" && pkg["@"] === "eidola-chip/1" && pkg.workspace?.["@"] === "workspace/1") {
+        return pkg;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
   // src/library.compiled.ts
   init_hosts();
   var BODIES = [
@@ -19153,7 +20048,11 @@ return (i, ctx) => {
   var PRECOMPILED = BODIES.length;
 
   // src/eidola.ts
-  var BASE_VERSION = "0.5.0-ag";
+  var EDITION = true ? "home" : "home";
+  var IS_BASE = EDITION === "base";
+  var UI_KEY = IS_BASE ? "eidola/base/ui" : "eidola/ui";
+  var SESSION_KEY = IS_BASE ? "eidola/base/session" : "eidola/session";
+  var BASE_VERSION = IS_BASE ? "0.6.0-base_ag" : "0.6.0-home_ag";
   var ROOM_FRAMES2 = (() => {
     const r = roomFrames();
     const bad = r.checkLoops();
@@ -19370,7 +20269,7 @@ return (i, ctx) => {
     /** UI preferences — chrome, never content (Law 8): kept by this browser, never in a session, a dump or a hash */
     ui = (() => {
       try {
-        const u = JSON.parse(localStorage.getItem("eidola/ui") ?? "{}");
+        const u = JSON.parse(localStorage.getItem(UI_KEY) ?? "{}");
         const w = u.welcome && typeof u.welcome === "object" ? u.welcome : {};
         return {
           sky: ["open", "up", "down"].includes(u.sky) ? u.sky : "open",
@@ -19393,7 +20292,7 @@ return (i, ctx) => {
     wcRz = null;
     saveUi() {
       try {
-        localStorage.setItem("eidola/ui", JSON.stringify(this.ui));
+        localStorage.setItem(UI_KEY, JSON.stringify(this.ui));
       } catch {
       }
     }
@@ -19561,12 +20460,38 @@ return (i, ctx) => {
       if (!loaded) this.safeTick();
       this.applyDockState();
       this.applyWiresMode();
+      if (IS_BASE) this.applyBaseEdition();
       this.paintBg();
       this.layout();
       this.render();
       this.startClock();
       window.addEventListener("beforeunload", () => this.save());
       this.el.omni.focus();
+    }
+    applyBaseEdition() {
+      this.el.app.classList.add("edition-base");
+      const wm = document.getElementById("wordmark");
+      if (wm) wm.textContent = "\u25C7 EIDOLA \xB7 BASE \u25C7";
+      const bb = document.getElementById("bridgebtn");
+      if (bb) {
+        bb.textContent = "\u26A1 connect";
+        bb.title = "Connect external runtimes, MCP servers, local Hermione & APIs";
+      }
+      const wc = document.getElementById("welcomecard");
+      if (wc) {
+        wc.innerHTML = `<div class="wc-bar" data-wc-drag="1"><span class="eyebrow">\u25C7 EIDOLA \xB7 BASE v0.6_ag \xB7 CLEAN EMPTY ROOM OVER CORE</span><span class="wc-acts"><button type="button" data-wc="min" title="Minimize welcome card">\u2014</button><button type="button" data-wc="close" title="Dismiss welcome card (reopen in Options or type 'welcome')">\u2715</button></span></div>
+        <h1>Start from an empty room.<br/>Every box is real.</h1>
+        <p>The quiet, unprefilled foundation around <b>@eidola/core</b>. Draft loosely, write cross-core <code>council-expr/1</code> math (identical in TypeScript &amp; Python), wire honest seams, share self-booting Bazaar <code>.html</code> chips, or plug into MCP &amp; Hermione when you need more.</p>
+        <div class="home-actions">
+          <button class="tourlink" data-base="draft"><b>\u270E Scratch / Draft</b><small>write anything \xB7 declare later</small></button>
+          <button class="tourlink" data-base="formula"><b>\u0192x Cross-Core Formula</b><small>a + x times y \u2192 expr/1</small></button>
+          <button class="tourlink" data-base="import-chip"><b>\u2913 Import Chip / Recipe</b><small>drop .html Bazaar or .json</small></button>
+          <button class="tourlink" data-base="connect"><b>\u26A1 Connect Tissue</b><small>MCP \xB7 APIs \xB7 Hermione disk</small></button>
+        </div>
+        <div class="home-links"><button class="tourlink" data-suite="coremap">\u25C8 Core &amp; Laws</button> \xB7 <button class="tourlink" data-base="bgnote">\u270E bg note</button> \xB7 <button class="tourlink" data-base="import-sheet">\u{1F4CA} Import Excel/CSV</button> \xB7 <button class="tourlink" data-base="load-image">\u{1F5BC} Image</button> \xB7 <button class="tourlink" data-base="library">\u25A6 Library</button> \xB7 <button class="tourlink" data-base="demo-formula">Formula demo</button> \xB7 <button class="tourlink" data-base="bench">Workbench</button></div>
+        <p class="home-help">Drag empty space to draw a box \xB7 Alt+double-click ground to write on background \xB7 Drop a Bazaar <code>.html</code> recipe or <code>.xlsx</code> sheet anywhere \xB7 Dragging/renaming never moves <code>graphHash</code> (<code>\u25C7 still</code>).</p>
+        <div class="wc-rz" data-wc-rz="1" title="Drag to resize"></div>`;
+      }
     }
     // ------------------------------------------------------------ access
     get level() {
@@ -23672,7 +24597,7 @@ return (i, ctx) => {
       return `<div class="lts">${l.map(({ p, x }) => `<span class="lt" data-lt="${esc5(p.name)}" title="typed onto ${esc5(p.name)} \u2014 click to change">${esc5(this.portName(occ, p.name))}=<b>${esc5(short(x.value, 1))}</b></span>`).join("")}</div>`;
     }
     footFor(occ, u) {
-      if (extractFormulaSource(u) !== null) return `formula \xB7 js-safe worker \xB7 pure`;
+      if (extractFormulaSource(u) !== null) return u.body?.lang === "council-expr/1" ? `formula \xB7 core expr/1 \xB7 TS+Py` : `formula \xB7 js-safe worker \xB7 pure`;
       if (isPoly(u.body)) return `${languageOf(u.body) === "jssafe" ? "js-safe" : languageOf(u.body)} \xB7 worker \xB7 pure JSON`;
       if (u.cls === "source") return "source";
       const ins = inPorts(u);
@@ -25005,6 +25930,14 @@ return (i, ctx) => {
           return "too big";
         }
         const text = await f.text();
+        if (/\.html?$/i.test(lowName)) {
+          const bazaarPkg = extractBazaarChipFromHtml(text);
+          if (bazaarPkg) {
+            this.openImportChip(JSON.stringify(bazaarPkg, null, 2));
+            this.say(`opened Bazaar recipe ${f.name} \u2014 verify seam before installing`, "ok");
+            return "bazaar-recipe";
+          }
+        }
         const what = await this.pasteAnything({ text: text.trim(), at });
         const occ = this.focus;
         if (occ && this.graph.panes[occ]) {
@@ -25015,6 +25948,14 @@ return (i, ctx) => {
       }
       const txt = (d.text ?? "").trim();
       if (!txt) return "nothing";
+      if (txt.includes("eidola-chip-payload") || txt.includes("application/vnd.eidola-chip+json")) {
+        const bazaarPkg = extractBazaarChipFromHtml(txt);
+        if (bazaarPkg) {
+          this.openImportChip(JSON.stringify(bazaarPkg, null, 2));
+          this.say("opened Bazaar recipe \u2014 verify seam before installing", "ok");
+          return "bazaar-recipe";
+        }
+      }
       if (/^https?:\/\/\S+$/i.test(txt) || /^data:image\//.test(txt)) {
         if (/^data:image\/|\.(png|jpe?g|gif|webp|svg|avif)(\?\S*)?$/i.test(txt)) {
           const dims = await probeImageDimensions(txt);
@@ -25772,7 +26713,28 @@ return (i, ctx) => {
         return null;
       }
     }
-    /** Open the single-chip Share dialog with live hash/seam summary, clipboard copy, and .json download. */
+    exportBazaarHtml(occ) {
+      const pkg = this.exportChip(occ);
+      if (!pkg) return null;
+      const presetValues = {};
+      const u = this.unitOf(occ);
+      for (const p of inPorts(u)) {
+        const lit = this.literalOf(occ, p.name);
+        if (lit && lit.value !== void 0) {
+          presetValues[p.name] = lit.value;
+          continue;
+        }
+        const w = this.wireInto(occ, p.name);
+        if (w) {
+          const v = this.outValue(w.from[0], w.from[1]);
+          if (v !== void 0) presetValues[p.name] = v;
+        }
+      }
+      const html = buildBazaarRecipeHtml({ ...pkg, presetValues });
+      const slug = (pkg.label || "chip").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "chip";
+      return { html, filename: `${slug}.eidola-recipe.html`, pkg };
+    }
+    /** Open the single-chip Share dialog with live hash/seam summary, clipboard copy, .json & Bazaar .html download. */
     shareChip(occ) {
       const pkg = this.exportChip(occ);
       if (!pkg) return null;
@@ -25787,8 +26749,8 @@ return (i, ctx) => {
       const el = document.createElement("div");
       el.id = "keyspanel";
       el.className = "kp-bg";
-      el.innerHTML = `<div class="kp"><div class="kp-h"><b>\u2912 share chip \xB7 ${esc5(pkg.label)}</b><span class="kp-sp"></span><button data-cp="1" class="kp-pri">copy JSON</button><button data-dl="1">download .json</button><button data-close="1">close</button></div>
-      <p class="kp-p">Content-addressed single-chip bundle (<code>eidola-chip/1</code> \xB7 unit <code>${esc5(shortId)}</code> \xB7 seam: <b>${esc5(pkg.badge.label)}</b>). Contains only this chip's Merkle closure \u2014 zero API keys, bridge tokens, or other room data. Anyone can paste it into Eidola (Ctrl+V or <b>\u2913 import chip</b>) and inspect its cryptographic seam before installing.</p>
+      el.innerHTML = `<div class="kp"><div class="kp-h"><b>\u2912 share chip \xB7 ${esc5(pkg.label)}</b><span class="kp-sp"></span><button data-bazaar="1" class="kp-pri" title="Export a self-booting offline HTML recipe widget that runs in any browser AND drags back into Eidola">\u2B21 export Bazaar .html</button><button data-cp="1">copy JSON</button><button data-dl="1">download .json</button><button data-close="1">close</button></div>
+      <p class="kp-p">Content-addressed single-chip bundle (<code>eidola-chip/1</code> \xB7 unit <code>${esc5(shortId)}</code> \xB7 seam: <b>${esc5(pkg.badge.label)}</b>). Contains only this chip's Merkle closure \u2014 zero API keys, bridge tokens, or other room data. Export as a <b>Bazaar <code>.html</code> recipe</b> so anyone can run it live offline or drag it onto Eidola Base / Home!</p>
       <div class="kp-row" style="margin-bottom:8px"><b>seam</b><span>${esc5(pkg.badge.detail)}</span></div>
       <textarea readonly class="kp-guide">${esc5(txt)}</textarea></div>`;
       document.body.appendChild(el);
@@ -25796,6 +26758,18 @@ return (i, ctx) => {
       el.addEventListener("click", (e) => {
         const t = e.target;
         if (t === el || t.closest("[data-close]")) return el.remove();
+        if (t.closest("[data-bazaar]")) {
+          const out = this.exportBazaarHtml(occ);
+          if (out) {
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([out.html], { type: "text/html;charset=utf-8" }));
+            a.download = out.filename;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 2e3);
+            this.say(`exported Bazaar recipe ${out.filename} \u2014 runs offline & drags back into Eidola`, "ok");
+          }
+          return;
+        }
         if (t.closest("[data-cp]")) {
           try {
             void navigator.clipboard.writeText(txt);
@@ -25855,9 +26829,9 @@ return (i, ctx) => {
       const el = document.createElement("div");
       el.id = "keyspanel";
       el.className = "kp-bg";
-      el.innerHTML = `<div class="kp"><div class="kp-h"><b>\u2913 import chip (eidola-chip/1)</b><span class="kp-sp"></span><label style="border:1px solid var(--edge);border-radius:6px;padding:4px 10px;font-size:11.5px;color:var(--ink2);cursor:pointer">load .json file<input id="ic-file" type="file" accept=".json,application/json" style="display:none"/></label><button data-close="1">close</button></div>
-      <p class="kp-p">Paste a shared <code>eidola-chip/1</code> bundle or load a <code>.eidola-chip.json</code> file. Eidola inspects the actual Merkle closure in an isolated store to compute its true seam (powers, doors, runtimes) before anything enters your room.</p>
-      <textarea id="ic-txt" style="width:100%;min-height:150px;background:var(--bg0);border:1px solid var(--edge);border-radius:7px;padding:8px 10px;color:var(--ink);font:11.5px/1.45 var(--mono)" placeholder='Paste eidola-chip/1 JSON here\u2026' spellcheck="false">${esc5(prefill ?? "")}</textarea>
+      el.innerHTML = `<div class="kp"><div class="kp-h"><b>\u2913 import chip / Bazaar recipe</b><span class="kp-sp"></span><label style="border:1px solid var(--edge);border-radius:6px;padding:4px 10px;font-size:11.5px;color:var(--ink2);cursor:pointer">load .json / .html file<input id="ic-file" type="file" accept=".json,.html,.htm,application/json,text/html" style="display:none"/></label><button data-close="1">close</button></div>
+      <p class="kp-p">Paste a shared <code>eidola-chip/1</code> bundle or load a <code>.eidola-recipe.html</code> Bazaar recipe or <code>.eidola-chip.json</code> file. Eidola inspects the actual Merkle closure in an isolated store to compute its true seam (powers, doors, runtimes) before anything enters your room.</p>
+      <textarea id="ic-txt" style="width:100%;min-height:150px;background:var(--bg0);border:1px solid var(--edge);border-radius:7px;padding:8px 10px;color:var(--ink);font:11.5px/1.45 var(--mono)" placeholder='Paste eidola-chip/1 JSON or Bazaar .html here\u2026' spellcheck="false">${esc5(prefill ?? "")}</textarea>
       <div id="ic-prev" style="margin-top:10px"></div>
       <div class="kp-acts"><button id="ic-go" class="kp-pri" disabled>install chip (1 undo step)</button><span class="kp-sp"></span><span class="kp-msg" id="ic-msg"></span></div></div>`;
       document.body.appendChild(el);
@@ -25871,15 +26845,15 @@ return (i, ctx) => {
         const go = $("#ic-go");
         const msg = $("#ic-msg");
         if (!raw) {
-          prev.innerHTML = `<div class="kp-p" style="margin:0">Waiting for chip JSON\u2026</div>`;
+          prev.innerHTML = `<div class="kp-p" style="margin:0">Waiting for chip JSON or Bazaar .html\u2026</div>`;
           go.disabled = true;
           msg.textContent = "";
           return;
         }
         try {
-          const pkg = JSON.parse(raw);
+          const pkg = raw.startsWith("<") || raw.includes("eidola-chip-payload") ? extractBazaarChipFromHtml(raw) : JSON.parse(raw);
           if (!pkg || pkg["@"] !== "eidola-chip/1" || !pkg.workspace || pkg.workspace["@"] !== "workspace/1") {
-            throw new Error('Expected JSON with "@": "eidola-chip/1" and a workspace/1 closure');
+            throw new Error('Expected JSON with "@": "eidola-chip/1" and a workspace/1 closure (or a Bazaar .html recipe)');
           }
           const scratch = new Store(new MemoryPersistence());
           const { root } = loadWorkspace(pkg.workspace, scratch);
@@ -27122,6 +28096,10 @@ Reply with ONE valid JSON object matching the v2 contract and nothing else.`;
         document.getElementById("eidola-img-picker")?.click();
       } else if (action === "import-sheet") {
         document.getElementById("eidola-sheet-picker")?.click();
+      } else if (action === "import-chip") {
+        this.openImportChip();
+      } else if (action === "connect") {
+        this.openSuite("bridge");
       } else if (action === "press-layout") {
         this.pressFieldLayout();
       } else if (action === "vibemath") {
@@ -27475,7 +28453,7 @@ Reply with ONE valid JSON object matching the v2 contract and nothing else.`;
         const savedHtml = [...byShelf.entries()].map(
           ([sh, list2]) => `<h4>\u2605 ${esc5(sh)} <em>${list2.length}</em></h4><div class="lgrid">${list2.map(
             (it) => `<div class="lcard suitecard"><b>\u2605 ${esc5(it.name)}</b><small>${esc5(it.cls)} \xB7 ${(it.ports || []).filter((p) => p.dir === "in").length} in \xB7 ${(it.ports || []).filter((p) => p.dir === "out").length} out${it.presetValue !== void 0 || it.presetConfig !== void 0 ? " \xB7 preset saved" : ""}</small><span class="lnote">${esc5(it.note || "Self-contained Merkle closure \u2014 survives reset")}</span>
-            <span class="srow"><button data-mylib-place="${esc5(it.id)}">+ place here</button><button data-mylib-newinst="${esc5(it.id)}">+ new instance</button><button data-mylib-del="${esc5(it.id)}" style="color:var(--no)">\u2715</button></span></div>`
+            <span class="srow"><button data-mylib-place="${esc5(it.id)}">+ place here</button><button data-mylib-newinst="${esc5(it.id)}">+ new instance</button><button data-mylib-bazaar="${esc5(it.id)}" title="Export self-booting offline Bazaar .html recipe">\u2B21 .html</button><button data-mylib-del="${esc5(it.id)}" style="color:var(--no)">\u2715</button></span></div>`
           ).join("")}</div>`
         ).join("");
         const sessionMineHtml = mine.length ? `<h4>declared in this room <em>${mine.length}</em></h4><div class="lgrid sm">${mine.map(([id2, m]) => `<button class="lcard sm" data-mine="${esc5(id2)}"><b>${esc5(m.name)}</b><small>${esc5(m.note)}</small></button>`).join("")}</div>` : "";
@@ -27555,6 +28533,27 @@ Reply with ONE valid JSON object matching the v2 contract and nothing else.`;
         if (b.dataset.mylibNewinst) {
           this.toggleLib(false);
           return this.placeMyLibItem(b.dataset.mylibNewinst, true);
+        }
+        if (b.dataset.mylibBazaar) {
+          const it = listMyLib().find((x) => x.id === b.dataset.mylibBazaar);
+          if (it?.closure?.root && it?.closure?.units) {
+            const scratch = new Store(new MemoryPersistence());
+            const rootId = installClosureIntoStore(scratch, it.closure);
+            const seam = derivedSeam(scratch, rootId);
+            const badge = seamBadge(scratch, rootId);
+            const p = pane(rootId, { ...it.presetConfig !== void 0 ? { config: it.presetConfig } : {} });
+            const workspace = dumpWorkspace(scratch, graph({ chip: p }, []));
+            const presetValues = it.presetValue !== void 0 && (it.ports || []).some((pr) => pr.dir === "in") ? { [(it.ports || []).find((pr) => pr.dir === "in").name]: it.presetValue } : void 0;
+            const html = buildBazaarRecipeHtml({ "@": "eidola-chip/1", label: it.name, kind: it.kindHint, unitId: rootId, seam, badge, workspace, presetValues });
+            const slug = (it.name || "chip").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "chip";
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+            a.download = `${slug}.eidola-recipe.html`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 2e3);
+            this.say(`exported Bazaar recipe ${slug}.eidola-recipe.html`, "ok");
+          }
+          return;
         }
         if (b.dataset.mylibDel) {
           removeMyLibItem(b.dataset.mylibDel);
@@ -28177,7 +29176,7 @@ Reply with ONE valid JSON object matching the v2 contract and nothing else.`;
     }
     save() {
       try {
-        localStorage.setItem("eidola/session", JSON.stringify(this.session()));
+        localStorage.setItem(SESSION_KEY, JSON.stringify(this.session()));
       } catch {
       }
     }
@@ -28230,7 +29229,7 @@ Reply with ONE valid JSON object matching the v2 contract and nothing else.`;
     load() {
       let raw = null;
       try {
-        raw = localStorage.getItem("eidola/session");
+        raw = localStorage.getItem(SESSION_KEY);
       } catch {
       }
       if (raw) {
@@ -28251,7 +29250,7 @@ Reply with ONE valid JSON object matching the v2 contract and nothing else.`;
             return true;
           }
           try {
-            localStorage.setItem("eidola/session.other", raw);
+            localStorage.setItem(SESSION_KEY + ".other", raw);
           } catch {
           }
           if (s && s.workspace && s.workspace["@"] === "workspace/1") {
@@ -28261,7 +29260,7 @@ Reply with ONE valid JSON object matching the v2 contract and nothing else.`;
               this.tick();
             } catch {
             }
-            setTimeout(() => this.say("opened a workspace saved by another head \u2014 its layout stayed with it (copy kept as eidola/session.other)", "ok"), 60);
+            setTimeout(() => this.say("opened a workspace saved by another head \u2014 its layout stayed with it (copy kept as " + SESSION_KEY + ".other)", "ok"), 60);
             return true;
           }
         } catch {
@@ -28276,7 +29275,7 @@ Reply with ONE valid JSON object matching the v2 contract and nothing else.`;
       const run = document.getElementById("base-run");
       if (run) run.textContent = "\u25B6 run";
       try {
-        localStorage.removeItem("eidola/session");
+        localStorage.removeItem(SESSION_KEY);
       } catch {
       }
       this.polyTicket = null;
@@ -28933,6 +29932,7 @@ Reply with ONE valid JSON object matching the v2 contract and nothing else.`;
   window.eidolaVersion = BASE_VERSION;
   window.eidolaBridge = {
     version: BASE_VERSION,
+    edition: EDITION,
     graphHash: () => window.eidola.graphHashNow(),
     inventory: () => ({
       view: window.eidola.present.active,
@@ -28946,6 +29946,7 @@ Reply with ONE valid JSON object matching the v2 contract and nothing else.`;
     }),
     run: (line) => window.eidola.exec(String(line)),
     exportChip: (occ) => window.eidola.exportChip(occ),
+    exportBazaarHtml: (occ) => window.eidola.exportBazaarHtml(occ),
     importChip: (pkg) => window.eidola.importChipSpec(typeof pkg === "string" ? JSON.parse(pkg) : pkg),
     aiGuide: (withRoom = true) => window.eidola.aiGuide(withRoom),
     bridges: BRIDGES,

@@ -264,8 +264,13 @@ function resolveStaticFile(name) {
   const candidates = [
     path.join(DIR, name),
     path.join(HERE, name),
+    path.join(HERE, "versions/v0.6-base_ag", name),
+    path.join(HERE, "versions/v0.6-base_ag/sample-recipes", name),
+    path.join(HERE, "eidola-unified_ag/versions/v0.6-base_ag", name),
+    path.join(HERE, "eidola-unified_ag/versions/v0.6-base_ag/sample-recipes", name),
     path.join(HERE, "head/dist", name),
     path.join(HERE, "../../head/dist", name),
+    path.join(HERE, "../../versions/v0.6-base_ag/sample-recipes", name),
   ];
   for (const fp of candidates) {
     if (fs.existsSync(fp) && fs.statSync(fp).isFile()) return fp;
@@ -442,7 +447,12 @@ http
     }
 
     if (req.method === "GET") {
-      const name = pathname === "/" ? "eidola-home-v4_ag.html" : path.basename(pathname);
+      const name =
+        pathname === "/" || pathname === "/base"
+          ? (resolveStaticFile("eidola-base_ag.html") ? "eidola-base_ag.html" : "eidola-home-v4_ag.html")
+          : pathname === "/home"
+            ? "eidola-home-v4_ag.html"
+            : path.basename(pathname);
       if (/\.(html|md|json|mjs|js|css|png|svg|jpg|webp)$/.test(name)) {
         const fp = resolveStaticFile(name);
         if (fp) {

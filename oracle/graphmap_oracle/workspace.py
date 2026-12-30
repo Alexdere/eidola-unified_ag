@@ -6,7 +6,7 @@ from __future__ import annotations
 import struct
 from typing import Any
 
-from .model import container, graph, pane, port, unit_id, wire
+from .model import container, graph, leaf, pane, port, unit_id, wire
 from .prims import prim_unit
 
 
@@ -75,6 +75,16 @@ def load_workspace(ws: dict) -> tuple[dict, dict[str, dict], dict[str, str]]:
                     dict(p, frame=frames[p["name"]]) if p["name"] in frames else p
                     for p in u["ports"]
                 ])
+        elif "leaf" in s:
+            h = s["leaf"]
+            ports = [port(n, d, sh, fr) for (n, d, sh, fr) in h["ports"]]
+            body = h["body"] if "body" in h else {"@": "host/1", "lang": h["lang"], "src": h["src"]}
+            u = leaf(h["cls"], body, ports, list(h.get("powers", [])))
+        elif "host" in s:
+            h = s["host"]
+            ports = [port(n, d, sh, fr) for (n, d, sh, fr) in h["ports"]]
+            body = h["body"] if "body" in h else {"@": "host/1", "lang": h["lang"], "src": h["src"]}
+            u = leaf(h["cls"], body, ports, list(h.get("powers", [])))
         else:
             c = s["container"]
             ports = [port(n, d, sh, fr) for (n, d, sh, fr) in c["ports"]]

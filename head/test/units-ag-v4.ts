@@ -210,4 +210,75 @@ eq(
   ]);
 }
 
+import { compileFormulaUnit, extractFormulaSource } from "../src/formula.js";
+import { buildBazaarRecipeHtml, extractBazaarChipFromHtml } from "../src/bazaar-recipe.js";
+import { BagClient } from "../src/bag-store.js";
+import { dumpWorkspace, graph, pane, Engine, MemoryPersistence } from "../../core/src/index.js";
+
+// ---- 6. v0.6: Cross-Core Informal Formula Compiler -> council-expr/1, Bazaar HTML & Implicit Reinforcement ----
+{
+  // Informal English math compiles straight to zero-eval cross-core council-expr/1
+  const fUnit = compileFormulaUnit("a + x times y");
+  const fBody = fUnit.body as { "@": string; lang: string; src: string };
+  eq("compileFormulaUnit('a + x times y') targets council-expr/1", [fBody["@"], fBody.lang, fUnit.powers], ["host/1", "council-expr/1", []]);
+  eq("extractFormulaSource decompiles council-expr/1 back to readable infix", extractFormulaSource(fUnit), "a + x * y");
+
+  // Executes cleanly and respects multi-port absence in @eidola/core Engine
+  const s = new Store(new MemoryPersistence());
+  const fId = s.putUnit(fUnit);
+  const srcA = s.putUnit(unitOf(STARTER.find((x) => x.id === "const")!));
+  const ePartial = new Engine(s, graph({ a: pane(srcA, { config: 2 }), f: pane(fId) }, [{ from: ["a", "out"], to: ["f", "a"] }]));
+  const rPart = ePartial.tick({ observed: ["f"] });
+  eq("multi-port council-expr/1 stays silent when inputs are partial", rPart.sigma["f#out"], undefined);
+
+  const eFull = new Engine(
+    s,
+    graph(
+      { a: pane(srcA, { config: 2 }), x: pane(srcA, { config: 3 }), y: pane(srcA, { config: 4 }), f: pane(fId) },
+      [
+        { from: ["a", "out"], to: ["f", "a"] },
+        { from: ["x", "out"], to: ["f", "x"] },
+        { from: ["y", "out"], to: ["f", "y"] },
+      ],
+    ),
+  );
+  const rFull = eFull.tick({ observed: ["f"] });
+  eq("council-expr/1 'a + x times y' evaluates 2 + 3*4 = 14", rFull.sigma["f#out"] ? s.blob(rFull.sigma["f#out"]) : undefined, 14);
+
+  // Power expansion (`speed^2`) compiles to council-expr/1 `mul`
+  const keUnit = compileFormulaUnit("0.5 * mass * speed^2");
+  eq("compileFormulaUnit('0.5 * mass * speed^2') targets council-expr/1", (keUnit.body as { lang: string }).lang, "council-expr/1");
+
+  // JS-only functions cleanly fall back to js/sandbox-1
+  const sinUnit = compileFormulaUnit("sin(x) + 1");
+  eq("compileFormulaUnit('sin(x) + 1') falls back to js/sandbox-1", (sinUnit.body as { lang: string }).lang, "js/sandbox-1");
+
+  // Bazaar self-booting .html round-trip (zero secrets, lossless Merkle closure)
+  const ws = dumpWorkspace(s, graph({ chip: pane(fId) }, []));
+  const html = buildBazaarRecipeHtml({
+    "@": "eidola-chip/1",
+    label: "a + x times y",
+    unitId: fId,
+    seam: { cls: "pure", powers: [], doors: [], pure: true, leaves: 1, runtimes: ["council-expr/1"], keepsAlive: [], ports: fUnit.ports },
+    badge: { tone: "pure", label: "core · expr/1", detail: "Zero-eval cross-core AST" },
+    workspace: ws,
+    presetValues: { a: 2, x: 3, y: 4 },
+  });
+  eq("Bazaar HTML embeds zero eval() and declares eidola-chip-payload", html.includes("eidola-chip-payload") && !html.includes("eval("), true);
+  const extracted = extractBazaarChipFromHtml(html);
+  eq("extractBazaarChipFromHtml recovers exact unitId & presetValues", [extracted?.unitId, extracted?.presetValues], [fId, { a: 2, x: 3, y: 4 }]);
+
+  // Implicit behavioral reinforcement in BagClient (offline local mode)
+  const client = new BagClient();
+  client.preferLocalOnly = true;
+  await client.local.ensureLoaded();
+  await client.local.ingest({ text: "Norwegian timber cabin maintenance checklist and roof pitch notes", name: "cabin.md", kind: "file" });
+  const miss = await client.find("hytte", 5);
+  eq("missed Clerk query arms lastMiss", [miss.outcome?.clerk_ids.length, client.lastMiss?.query], [0, "hytte"]);
+  const imp = await client.recordImplicitSelection("cabin.md");
+  eq("implicit selection after miss learns codeword 'hytte' -> cabin.md", [imp.learned, imp.query, imp.target], [true, "hytte", "cabin.md"]);
+  eq("implicit codeword 'hytte' makes w_fast confident", client.local.cortexIsConfident("hytte"), true);
+  eq("Cortex ranks cabin.md #1 (explore=false) via implicitly learned codeword 'hytte'", client.local.cortexSearch("hytte", 5, false)[0]?.[0].split(":")[0], (await client.local.heads()).find((h) => h.name === "cabin.md")?.entry_id);
+}
+
 done("units-ag-v4");

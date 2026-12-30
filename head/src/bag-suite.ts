@@ -263,6 +263,20 @@ class BagSurface extends Surface {
         }
         return;
       }
+      const headEl = e.target.closest("[data-open-head]");
+      if (headEl) {
+        const name = headEl.dataset.openHead;
+        const imp = await BAG.recordImplicitSelection(name);
+        if (imp.learned) {
+          this.$("#q-find").value = imp.query;
+          await this.runSearch(imp.query);
+          this.setStat(`⚡ Learned implicit link: '${imp.query}' → ${name}`);
+        } else {
+          this.$("#q-find").value = name.replace(/\.[^.]+$/, "");
+          await this.runSearch(this.$("#q-find").value);
+        }
+        return;
+      }
       const placeBtn = e.target.closest("[data-place-q]");
       if (placeBtn) {
         const q = placeBtn.dataset.placeQ;
@@ -369,7 +383,7 @@ class BagSurface extends Surface {
     this.$("#head-cnt").textContent = `${heads.length} current`;
     this.$("#heads-list").innerHTML = heads.length
       ? heads.map((h) =>
-          `<div style="display:flex;justify-content:space-between;gap:6px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04)">
+          `<div data-open-head="${esc(h.name)}" style="display:flex;justify-content:space-between;gap:6px;padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer;border-radius:4px" title="Click to open/search (if you just had a missed search, Hermione quietly links that codeword here!)">
             <span style="color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(h.entry_id)}">${esc(h.name)}${h.parent_id ? ` <span style="color:#a78bfa" title="Revision of ${esc(h.parent_id)}">↻rev</span>` : ""}</span>
             <span class="pres-tag ${h.presence === "vaulted" ? "vaulted" : ""}">${esc(h.where || h.presence)}</span>
           </div>`

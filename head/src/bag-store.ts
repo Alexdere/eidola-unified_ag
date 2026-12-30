@@ -1083,6 +1083,19 @@ export class BrowserBag {
       ? [targetChunkOrEntryId]
       : this.ids.filter((id) => id.startsWith(targetChunkOrEntryId + ":") || this.chunks.get(id)?.name === targetChunkOrEntryId);
     if (!cids.length) return;
+    // If an earlier empty search pushed w_fast strictly antiparallel to q (`dot < -0.5`),
+    // re-seed w_fast along q directly because unit-norm renormalization otherwise keeps it stuck at -q!
+    const q = encodeHashing(query, DIM);
+    for (const cid of cids) {
+      const i = this.pos.get(cid);
+      if (i === undefined) continue;
+      const base = i * DIM;
+      let dot = 0;
+      for (let d = 0; d < DIM; d++) dot += this.wFast[base + d] * q[d];
+      if (dot < -0.25) {
+        for (let d = 0; d < DIM; d++) this.wFast[base + d] = q[d];
+      }
+    }
     for (let s = 0; s < steps; s++) this.cortexReinforce(query, cids, []);
     await this.save();
   }
@@ -1226,6 +1239,7 @@ export class BagClient {
   remoteBase: string | null = null;
   probed = false;
   preferLocalOnly = false;
+  lastMiss: { query: string; at: number } | null = null;
   listeners = new Set<() => void>();
 
   onChange(fn: () => void): () => void {
@@ -1381,12 +1395,33 @@ export class BagClient {
 
   async find(query: string, limit = 10, learn = true): Promise<{ results: BagResult[]; outcome: RaceOutcome | null; tier: string }> {
     const rem = await this.postRemote("/eidola/bag/find", { query, limit, learn });
+    let res: { results: BagResult[]; outcome: RaceOutcome | null; tier: string };
     if (rem && Array.isArray(rem.results)) {
       // Also reinforce local shadow introns lightly so offline continuity learns too
       void this.local.find(query, limit, learn);
-      return rem;
+      res = rem;
+    } else {
+      res = await this.local.find(query, limit, learn);
     }
-    return this.local.find(query, limit, learn);
+    const qClean = String(query || "").trim();
+    if (qClean && res.outcome && (!res.outcome.clerk_ids || res.outcome.clerk_ids.length === 0)) {
+      this.lastMiss = { query: qClean, at: Date.now() };
+    } else if (res.outcome && res.outcome.clerk_ids && res.outcome.clerk_ids.length > 0) {
+      this.lastMiss = null;
+    }
+    return res;
+  }
+
+  /**
+   * Implicit behavioral reinforcement: if a user recently searched for a query that Clerk missed
+   * (zero literal overlap) and selects/opens a document within 90s, quietly reinforce that link.
+   */
+  async recordImplicitSelection(target: string, windowMs = 90_000): Promise<{ learned: boolean; query?: string; target?: string }> {
+    const miss = this.lastMiss;
+    if (!miss || !target || Date.now() - miss.at > windowMs) return { learned: false };
+    this.lastMiss = null;
+    await this.teach(miss.query, target, 6);
+    return { learned: true, query: miss.query, target };
   }
 
   async ask(question: string): Promise<{ text: string; intent: string; detail?: unknown; tier: string }> {

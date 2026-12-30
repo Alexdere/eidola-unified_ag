@@ -39,9 +39,14 @@ import {
 import {
   parseSpreadsheetOrDataFile, readImageFileToValue, probeImageDimensions, showImportPlanModal,
 } from "./importer.js";
+import { buildBazaarRecipeHtml, extractBazaarChipFromHtml } from "./bazaar-recipe.js";
 import "./library.compiled.js";
 
-var BASE_VERSION = "0.5.0-ag";
+var EDITION = typeof __EIDOLA_EDITION__ !== "undefined" ? __EIDOLA_EDITION__ : "home";
+var IS_BASE = EDITION === "base";
+var UI_KEY = IS_BASE ? "eidola/base/ui" : "eidola/ui";
+var SESSION_KEY = IS_BASE ? "eidola/base/session" : "eidola/session";
+var BASE_VERSION = IS_BASE ? "0.6.0-base_ag" : "0.6.0-home_ag";
 var ROOM_FRAMES = (() => {
   const r = roomFrames();
   const bad = r.checkLoops();
@@ -260,7 +265,7 @@ var Eidola = class {
   /** UI preferences — chrome, never content (Law 8): kept by this browser, never in a session, a dump or a hash */
   ui = (() => {
     try {
-      const u = JSON.parse(localStorage.getItem("eidola/ui") ?? "{}");
+      const u = JSON.parse(localStorage.getItem(UI_KEY) ?? "{}");
       const w = u.welcome && typeof u.welcome === "object" ? u.welcome : {};
       return {
         sky: ["open", "up", "down"].includes(u.sky) ? u.sky : "open",
@@ -283,7 +288,7 @@ var Eidola = class {
   wcRz = null;
   saveUi() {
     try {
-      localStorage.setItem("eidola/ui", JSON.stringify(this.ui));
+      localStorage.setItem(UI_KEY, JSON.stringify(this.ui));
     } catch {
     }
   }
@@ -453,12 +458,35 @@ var Eidola = class {
     if (!loaded) this.safeTick();
     this.applyDockState();
     this.applyWiresMode();
+    if (IS_BASE) this.applyBaseEdition();
     this.paintBg();
     this.layout();
     this.render();
     this.startClock();
     window.addEventListener("beforeunload", () => this.save());
     this.el.omni.focus();
+  }
+  applyBaseEdition() {
+    this.el.app.classList.add("edition-base");
+    const wm = document.getElementById("wordmark");
+    if (wm) wm.textContent = "◇ EIDOLA · BASE ◇";
+    const bb = document.getElementById("bridgebtn");
+    if (bb) { bb.textContent = "⚡ connect"; bb.title = "Connect external runtimes, MCP servers, local Hermione & APIs"; }
+    const wc = document.getElementById("welcomecard");
+    if (wc) {
+      wc.innerHTML = `<div class="wc-bar" data-wc-drag="1"><span class="eyebrow">◇ EIDOLA · BASE v0.6_ag · CLEAN EMPTY ROOM OVER CORE</span><span class="wc-acts"><button type="button" data-wc="min" title="Minimize welcome card">—</button><button type="button" data-wc="close" title="Dismiss welcome card (reopen in Options or type 'welcome')">✕</button></span></div>
+        <h1>Start from an empty room.<br/>Every box is real.</h1>
+        <p>The quiet, unprefilled foundation around <b>@eidola/core</b>. Draft loosely, write cross-core <code>council-expr/1</code> math (identical in TypeScript &amp; Python), wire honest seams, share self-booting Bazaar <code>.html</code> chips, or plug into MCP &amp; Hermione when you need more.</p>
+        <div class="home-actions">
+          <button class="tourlink" data-base="draft"><b>✎ Scratch / Draft</b><small>write anything · declare later</small></button>
+          <button class="tourlink" data-base="formula"><b>ƒx Cross-Core Formula</b><small>a + x times y → expr/1</small></button>
+          <button class="tourlink" data-base="import-chip"><b>⤓ Import Chip / Recipe</b><small>drop .html Bazaar or .json</small></button>
+          <button class="tourlink" data-base="connect"><b>⚡ Connect Tissue</b><small>MCP · APIs · Hermione disk</small></button>
+        </div>
+        <div class="home-links"><button class="tourlink" data-suite="coremap">◈ Core &amp; Laws</button> · <button class="tourlink" data-base="bgnote">✎ bg note</button> · <button class="tourlink" data-base="import-sheet">📊 Import Excel/CSV</button> · <button class="tourlink" data-base="load-image">🖼 Image</button> · <button class="tourlink" data-base="library">▦ Library</button> · <button class="tourlink" data-base="demo-formula">Formula demo</button> · <button class="tourlink" data-base="bench">Workbench</button></div>
+        <p class="home-help">Drag empty space to draw a box · Alt+double-click ground to write on background · Drop a Bazaar <code>.html</code> recipe or <code>.xlsx</code> sheet anywhere · Dragging/renaming never moves <code>graphHash</code> (<code>◇ still</code>).</p>
+        <div class="wc-rz" data-wc-rz="1" title="Drag to resize"></div>`;
+    }
   }
   // ------------------------------------------------------------ access
   get level() {
@@ -4577,7 +4605,7 @@ var Eidola = class {
     return `<div class="lts">${l.map(({ p, x }) => `<span class="lt" data-lt="${esc5(p.name)}" title="typed onto ${esc5(p.name)} \u2014 click to change">${esc5(this.portName(occ, p.name))}=<b>${esc5(short(x.value, 1))}</b></span>`).join("")}</div>`;
   }
   footFor(occ, u) {
-    if (extractFormulaSource(u) !== null) return `formula \xB7 js-safe worker \xB7 pure`;
+    if (extractFormulaSource(u) !== null) return u.body?.lang === "council-expr/1" ? `formula \xB7 core expr/1 \xB7 TS+Py` : `formula \xB7 js-safe worker \xB7 pure`;
     if (isPoly(u.body)) return `${languageOf(u.body) === "jssafe" ? "js-safe" : languageOf(u.body)} \xB7 worker \xB7 pure JSON`;
     if (u.cls === "source") return "source";
     const ins = inPorts(u);
@@ -5906,6 +5934,14 @@ var Eidola = class {
         return "too big";
       }
       const text = await f.text();
+      if (/\.html?$/i.test(lowName)) {
+        const bazaarPkg = extractBazaarChipFromHtml(text);
+        if (bazaarPkg) {
+          this.openImportChip(JSON.stringify(bazaarPkg, null, 2));
+          this.say(`opened Bazaar recipe ${f.name} — verify seam before installing`, "ok");
+          return "bazaar-recipe";
+        }
+      }
       const what = await this.pasteAnything({ text: text.trim(), at });
       const occ = this.focus;
       if (occ && this.graph.panes[occ]) {
@@ -5916,6 +5952,14 @@ var Eidola = class {
     }
     const txt = (d.text ?? "").trim();
     if (!txt) return "nothing";
+    if (txt.includes("eidola-chip-payload") || txt.includes("application/vnd.eidola-chip+json")) {
+      const bazaarPkg = extractBazaarChipFromHtml(txt);
+      if (bazaarPkg) {
+        this.openImportChip(JSON.stringify(bazaarPkg, null, 2));
+        this.say("opened Bazaar recipe — verify seam before installing", "ok");
+        return "bazaar-recipe";
+      }
+    }
     if (/^https?:\/\/\S+$/i.test(txt) || /^data:image\//.test(txt)) {
       if (/^data:image\/|\.(png|jpe?g|gif|webp|svg|avif)(\?\S*)?$/i.test(txt)) {
         const dims = await probeImageDimensions(txt);
@@ -6678,7 +6722,28 @@ var Eidola = class {
       return null;
     }
   }
-  /** Open the single-chip Share dialog with live hash/seam summary, clipboard copy, and .json download. */
+  exportBazaarHtml(occ) {
+    const pkg = this.exportChip(occ);
+    if (!pkg) return null;
+    const presetValues = {};
+    const u = this.unitOf(occ);
+    for (const p of inPorts(u)) {
+      const lit = this.literalOf(occ, p.name);
+      if (lit && lit.value !== void 0) {
+        presetValues[p.name] = lit.value;
+        continue;
+      }
+      const w = this.wireInto(occ, p.name);
+      if (w) {
+        const v = this.outValue(w.from[0], w.from[1]);
+        if (v !== void 0) presetValues[p.name] = v;
+      }
+    }
+    const html = buildBazaarRecipeHtml({ ...pkg, presetValues });
+    const slug = (pkg.label || "chip").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "chip";
+    return { html, filename: `${slug}.eidola-recipe.html`, pkg };
+  }
+  /** Open the single-chip Share dialog with live hash/seam summary, clipboard copy, .json & Bazaar .html download. */
   shareChip(occ) {
     const pkg = this.exportChip(occ);
     if (!pkg) return null;
@@ -6693,8 +6758,8 @@ var Eidola = class {
     const el = document.createElement("div");
     el.id = "keyspanel";
     el.className = "kp-bg";
-    el.innerHTML = `<div class="kp"><div class="kp-h"><b>\u2912 share chip \xB7 ${esc5(pkg.label)}</b><span class="kp-sp"></span><button data-cp="1" class="kp-pri">copy JSON</button><button data-dl="1">download .json</button><button data-close="1">close</button></div>
-      <p class="kp-p">Content-addressed single-chip bundle (<code>eidola-chip/1</code> \xB7 unit <code>${esc5(shortId)}</code> \xB7 seam: <b>${esc5(pkg.badge.label)}</b>). Contains only this chip's Merkle closure \u2014 zero API keys, bridge tokens, or other room data. Anyone can paste it into Eidola (Ctrl+V or <b>\u2913 import chip</b>) and inspect its cryptographic seam before installing.</p>
+    el.innerHTML = `<div class="kp"><div class="kp-h"><b>\u2912 share chip \xB7 ${esc5(pkg.label)}</b><span class="kp-sp"></span><button data-bazaar="1" class="kp-pri" title="Export a self-booting offline HTML recipe widget that runs in any browser AND drags back into Eidola">⬡ export Bazaar .html</button><button data-cp="1">copy JSON</button><button data-dl="1">download .json</button><button data-close="1">close</button></div>
+      <p class="kp-p">Content-addressed single-chip bundle (<code>eidola-chip/1</code> \xB7 unit <code>${esc5(shortId)}</code> \xB7 seam: <b>${esc5(pkg.badge.label)}</b>). Contains only this chip's Merkle closure \u2014 zero API keys, bridge tokens, or other room data. Export as a <b>Bazaar <code>.html</code> recipe</b> so anyone can run it live offline or drag it onto Eidola Base / Home!</p>
       <div class="kp-row" style="margin-bottom:8px"><b>seam</b><span>${esc5(pkg.badge.detail)}</span></div>
       <textarea readonly class="kp-guide">${esc5(txt)}</textarea></div>`;
     document.body.appendChild(el);
@@ -6702,6 +6767,18 @@ var Eidola = class {
     el.addEventListener("click", (e) => {
       const t = e.target;
       if (t === el || t.closest("[data-close]")) return el.remove();
+      if (t.closest("[data-bazaar]")) {
+        const out = this.exportBazaarHtml(occ);
+        if (out) {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([out.html], { type: "text/html;charset=utf-8" }));
+          a.download = out.filename;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 2e3);
+          this.say(`exported Bazaar recipe ${out.filename} — runs offline & drags back into Eidola`, "ok");
+        }
+        return;
+      }
       if (t.closest("[data-cp]")) {
         try {
           void navigator.clipboard.writeText(txt);
@@ -6762,9 +6839,9 @@ var Eidola = class {
     const el = document.createElement("div");
     el.id = "keyspanel";
     el.className = "kp-bg";
-    el.innerHTML = `<div class="kp"><div class="kp-h"><b>\u2913 import chip (eidola-chip/1)</b><span class="kp-sp"></span><label style="border:1px solid var(--edge);border-radius:6px;padding:4px 10px;font-size:11.5px;color:var(--ink2);cursor:pointer">load .json file<input id="ic-file" type="file" accept=".json,application/json" style="display:none"/></label><button data-close="1">close</button></div>
-      <p class="kp-p">Paste a shared <code>eidola-chip/1</code> bundle or load a <code>.eidola-chip.json</code> file. Eidola inspects the actual Merkle closure in an isolated store to compute its true seam (powers, doors, runtimes) before anything enters your room.</p>
-      <textarea id="ic-txt" style="width:100%;min-height:150px;background:var(--bg0);border:1px solid var(--edge);border-radius:7px;padding:8px 10px;color:var(--ink);font:11.5px/1.45 var(--mono)" placeholder='Paste eidola-chip/1 JSON here\u2026' spellcheck="false">${esc5(prefill ?? "")}</textarea>
+    el.innerHTML = `<div class="kp"><div class="kp-h"><b>\u2913 import chip / Bazaar recipe</b><span class="kp-sp"></span><label style="border:1px solid var(--edge);border-radius:6px;padding:4px 10px;font-size:11.5px;color:var(--ink2);cursor:pointer">load .json / .html file<input id="ic-file" type="file" accept=".json,.html,.htm,application/json,text/html" style="display:none"/></label><button data-close="1">close</button></div>
+      <p class="kp-p">Paste a shared <code>eidola-chip/1</code> bundle or load a <code>.eidola-recipe.html</code> Bazaar recipe or <code>.eidola-chip.json</code> file. Eidola inspects the actual Merkle closure in an isolated store to compute its true seam (powers, doors, runtimes) before anything enters your room.</p>
+      <textarea id="ic-txt" style="width:100%;min-height:150px;background:var(--bg0);border:1px solid var(--edge);border-radius:7px;padding:8px 10px;color:var(--ink);font:11.5px/1.45 var(--mono)" placeholder='Paste eidola-chip/1 JSON or Bazaar .html here\u2026' spellcheck="false">${esc5(prefill ?? "")}</textarea>
       <div id="ic-prev" style="margin-top:10px"></div>
       <div class="kp-acts"><button id="ic-go" class="kp-pri" disabled>install chip (1 undo step)</button><span class="kp-sp"></span><span class="kp-msg" id="ic-msg"></span></div></div>`;
     document.body.appendChild(el);
@@ -6778,15 +6855,15 @@ var Eidola = class {
       const go = $("#ic-go");
       const msg = $("#ic-msg");
       if (!raw) {
-        prev.innerHTML = `<div class="kp-p" style="margin:0">Waiting for chip JSON\u2026</div>`;
+        prev.innerHTML = `<div class="kp-p" style="margin:0">Waiting for chip JSON or Bazaar .html\u2026</div>`;
         go.disabled = true;
         msg.textContent = "";
         return;
       }
       try {
-        const pkg = JSON.parse(raw);
+        const pkg = raw.startsWith("<") || raw.includes("eidola-chip-payload") ? extractBazaarChipFromHtml(raw) : JSON.parse(raw);
         if (!pkg || pkg["@"] !== "eidola-chip/1" || !pkg.workspace || pkg.workspace["@"] !== "workspace/1") {
-          throw new Error('Expected JSON with "@": "eidola-chip/1" and a workspace/1 closure');
+          throw new Error('Expected JSON with "@": "eidola-chip/1" and a workspace/1 closure (or a Bazaar .html recipe)');
         }
         const scratch = new Store(new MemoryPersistence());
         const { root } = loadWorkspace(pkg.workspace, scratch);
@@ -8022,6 +8099,10 @@ var Eidola = class {
       document.getElementById("eidola-img-picker")?.click();
     } else if (action === "import-sheet") {
       document.getElementById("eidola-sheet-picker")?.click();
+    } else if (action === "import-chip") {
+      this.openImportChip();
+    } else if (action === "connect") {
+      this.openSuite("bridge");
     } else if (action === "press-layout") {
       this.pressFieldLayout();
     } else if (action === "vibemath") {
@@ -8377,7 +8458,7 @@ var Eidola = class {
       const savedHtml = [...byShelf.entries()].map(([sh, list2]) =>
         `<h4>★ ${esc5(sh)} <em>${list2.length}</em></h4><div class="lgrid">${list2.map((it) =>
           `<div class="lcard suitecard"><b>★ ${esc5(it.name)}</b><small>${esc5(it.cls)} · ${(it.ports || []).filter((p) => p.dir === "in").length} in · ${(it.ports || []).filter((p) => p.dir === "out").length} out${it.presetValue !== void 0 || it.presetConfig !== void 0 ? " · preset saved" : ""}</small><span class="lnote">${esc5(it.note || "Self-contained Merkle closure — survives reset")}</span>
-            <span class="srow"><button data-mylib-place="${esc5(it.id)}">+ place here</button><button data-mylib-newinst="${esc5(it.id)}">+ new instance</button><button data-mylib-del="${esc5(it.id)}" style="color:var(--no)">✕</button></span></div>`
+            <span class="srow"><button data-mylib-place="${esc5(it.id)}">+ place here</button><button data-mylib-newinst="${esc5(it.id)}">+ new instance</button><button data-mylib-bazaar="${esc5(it.id)}" title="Export self-booting offline Bazaar .html recipe">⬡ .html</button><button data-mylib-del="${esc5(it.id)}" style="color:var(--no)">✕</button></span></div>`
         ).join("")}</div>`
       ).join("");
       const sessionMineHtml = mine.length
@@ -8460,6 +8541,27 @@ var Eidola = class {
       if (b.dataset.mylibNewinst) {
         this.toggleLib(false);
         return this.placeMyLibItem(b.dataset.mylibNewinst, true);
+      }
+      if (b.dataset.mylibBazaar) {
+        const it = listMyLib().find((x) => x.id === b.dataset.mylibBazaar);
+        if (it?.closure?.root && it?.closure?.units) {
+          const scratch = new Store(new MemoryPersistence());
+          const rootId = installClosureIntoStore(scratch, it.closure);
+          const seam = derivedSeam(scratch, rootId);
+          const badge = seamBadge(scratch, rootId);
+          const p = pane(rootId, { ...(it.presetConfig !== void 0 ? { config: it.presetConfig } : {}) });
+          const workspace = dumpWorkspace(scratch, graph({ chip: p }, []));
+          const presetValues = it.presetValue !== void 0 && (it.ports || []).some((pr) => pr.dir === "in") ? { [(it.ports || []).find((pr) => pr.dir === "in").name]: it.presetValue } : void 0;
+          const html = buildBazaarRecipeHtml({ "@": "eidola-chip/1", label: it.name, kind: it.kindHint, unitId: rootId, seam, badge, workspace, presetValues });
+          const slug = (it.name || "chip").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "chip";
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+          a.download = `${slug}.eidola-recipe.html`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 2e3);
+          this.say(`exported Bazaar recipe ${slug}.eidola-recipe.html`, "ok");
+        }
+        return;
       }
       if (b.dataset.mylibDel) {
         removeMyLibItem(b.dataset.mylibDel);
@@ -9082,7 +9184,7 @@ var Eidola = class {
   }
   save() {
     try {
-      localStorage.setItem("eidola/session", JSON.stringify(this.session()));
+      localStorage.setItem(SESSION_KEY, JSON.stringify(this.session()));
     } catch {
     }
   }
@@ -9135,7 +9237,7 @@ var Eidola = class {
   load() {
     let raw = null;
     try {
-      raw = localStorage.getItem("eidola/session");
+      raw = localStorage.getItem(SESSION_KEY);
     } catch {
     }
     if (raw) {
@@ -9156,7 +9258,7 @@ var Eidola = class {
           return true;
         }
         try {
-          localStorage.setItem("eidola/session.other", raw);
+          localStorage.setItem(SESSION_KEY + ".other", raw);
         } catch {
         }
         if (s && s.workspace && s.workspace["@"] === "workspace/1") {
@@ -9166,7 +9268,7 @@ var Eidola = class {
             this.tick();
           } catch {
           }
-          setTimeout(() => this.say("opened a workspace saved by another head \u2014 its layout stayed with it (copy kept as eidola/session.other)", "ok"), 60);
+          setTimeout(() => this.say("opened a workspace saved by another head \u2014 its layout stayed with it (copy kept as " + SESSION_KEY + ".other)", "ok"), 60);
           return true;
         }
       } catch {
@@ -9181,7 +9283,7 @@ var Eidola = class {
     const run = document.getElementById("base-run");
     if (run) run.textContent = "\u25B6 run";
     try {
-      localStorage.removeItem("eidola/session");
+      localStorage.removeItem(SESSION_KEY);
     } catch {
     }
     this.polyTicket = null;
@@ -9857,6 +9959,7 @@ window.eidolaRuntimes = POLYGLOT;
 window.eidolaVersion = BASE_VERSION;
 window.eidolaBridge = {
   version: BASE_VERSION,
+  edition: EDITION,
   graphHash: () => window.eidola.graphHashNow(),
   inventory: () => ({
     view: window.eidola.present.active,
@@ -9870,6 +9973,7 @@ window.eidolaBridge = {
   }),
   run: (line) => window.eidola.exec(String(line)),
   exportChip: (occ) => window.eidola.exportChip(occ),
+  exportBazaarHtml: (occ) => window.eidola.exportBazaarHtml(occ),
   importChip: (pkg) => window.eidola.importChipSpec(typeof pkg === "string" ? JSON.parse(pkg) : pkg),
   aiGuide: (withRoom = true) => window.eidola.aiGuide(withRoom),
   bridges: BRIDGES,

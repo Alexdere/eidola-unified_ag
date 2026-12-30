@@ -78,6 +78,68 @@ def lit(v) -> str:
     raise TypeError(f"no literal for {type(v).__name__}")
 
 
+def _compile_expr_ast_to_py(ast: dict, data_expr: str, item_expr: str = "None") -> str:
+    """Compile a pure council-expr/1 JSON AST directly to straight-line Python."""
+    op = ast["op"]
+    sub = lambda x: _compile_expr_ast_to_py(x, data_expr, item_expr)
+    if op == "input":
+        return data_expr
+    if op == "item":
+        return item_expr
+    if op == "literal":
+        return lit(ast["value"])
+    if op == "get":
+        cur = sub(ast["from"])
+        for k in ast["path"]:
+            cur = f"({cur})[{lit(k)}]"
+        return cur
+    if op == "add":
+        return "(" + " + ".join(f"_n({sub(x)})" for x in ast["args"]) + ")"
+    if op == "sub":
+        return f"(_n({sub(ast['args'][0])}) - _n({sub(ast['args'][1])}))"
+    if op == "mul":
+        return "(" + " * ".join(f"_n({sub(x)})" for x in ast["args"]) + ")"
+    if op == "div":
+        return f"(_n({sub(ast['args'][0])}) / _n({sub(ast['args'][1])}))"
+    if op == "min":
+        return "min(" + ", ".join(f"_n({sub(x)})" for x in ast["args"]) + ")"
+    if op == "max":
+        return "max(" + ", ".join(f"_n({sub(x)})" for x in ast["args"]) + ")"
+    if op == "sum":
+        return f"sum(_n(_y) for _y in ({sub(ast['from'])}))"
+    if op == "len":
+        return f"float(len({sub(ast['from'])}))"
+    if op == "concat":
+        return "(" + " + ".join(f"str({sub(x)})" for x in ast["args"]) + ")"
+    if op == "join":
+        return f"{lit(ast['separator'])}.join(str(_y) for _y in ({sub(ast['from'])}))"
+    if op == "lines":
+        return f"str({sub(ast['from'])}).replace('\\r\\n', '\\n').replace('\\r', '\\n').split('\\n')"
+    if op == "lower":
+        return f"str({sub(ast['from'])}).lower()"
+    if op == "strip":
+        return f"str({sub(ast['from'])}).strip()"
+    if op == "unique":
+        return f"list(dict.fromkeys({sub(ast['from'])}))"
+    if op == "sort":
+        return f"sorted({sub(ast['from'])})"
+    if op == "contains":
+        return f"({sub(ast['args'][1])} in ({sub(ast['args'][0])}))"
+    if op == "eq":
+        return f"same_value({sub(ast['args'][0])}, {sub(ast['args'][1])})"
+    if op == "gt":
+        return f"(_n({sub(ast['args'][0])}) > _n({sub(ast['args'][1])}))"
+    if op == "if":
+        return f"(({sub(ast['then'])}) if ({sub(ast['test'])}) is True else ({sub(ast['else'])}))"
+    if op == "map":
+        return f"[{_compile_expr_ast_to_py(ast['body'], data_expr, '_it')} for _it in ({sub(ast['from'])})]"
+    if op == "filter":
+        return f"[_it for _it in ({sub(ast['from'])}) if ({_compile_expr_ast_to_py(ast['body'], data_expr, '_it')}) is True]"
+    if op == "object":
+        return "{" + ", ".join(f"{lit(k)}: {sub(v)}" for k, v in ast["fields"].items()) + "}"
+    raise SystemExit(f"export: unsupported council-expr/1 op {op!r} (call requires runtime registry)")
+
+
 def residual(engine: Engine, observed: list[str]):
     """Returns (source of make(), data tables) for the fixed form held by `engine`."""
     f = engine.f
@@ -142,9 +204,30 @@ def residual(engine: Engine, observed: list[str]):
         s = f.sites[path]
         if path not in live or s["unit"]["cls"] not in ("pure", "effect"):
             continue
-        op = s["unit"]["body"]["op"]
+        body = s["unit"]["body"]
         lines, names = gather(path)
         L += lines
+        if s["unit"]["cls"] == "pure" and body.get("@") == "host/1" and body.get("lang") == "council-expr/1":
+            ast = json.loads(body["src"])
+            in_ports = [p["name"] for p in s["unit"]["ports"] if p["dir"] == "in"]
+            out_ports = [p["name"] for p in s["unit"]["ports"] if p["dir"] == "out"]
+            k = f"{path}#{out_ports[0]}" if out_ports else f"{path}#out"
+            if len(in_ports) == 0:
+                expr_py = _compile_expr_ast_to_py(ast, "None")
+                L += [f"{I}{v(k)} = {expr_py}; out[{k!r}] = {v(k)}"]
+            elif len(in_ports) == 1:
+                nm = names[in_ports[0]]
+                expr_py = _compile_expr_ast_to_py(ast, nm)
+                L += [f"{I}if {nm} is ABSENT:", f"{I}    {v(k)} = ABSENT",
+                      f"{I}else:", f"{I}    {v(k)} = {expr_py}; out[{k!r}] = {v(k)}"]
+            else:
+                cond = " or ".join(f"{names[pn]} is ABSENT" for pn in in_ports)
+                d_expr = "{" + ", ".join(f"{pn!r}: {names[pn]}" for pn in in_ports) + "}"
+                expr_py = _compile_expr_ast_to_py(ast, d_expr)
+                L += [f"{I}if {cond}:", f"{I}    {v(k)} = ABSENT",
+                      f"{I}else:", f"{I}    {v(k)} = {expr_py}; out[{k!r}] = {v(k)}"]
+            continue
+        op = body["op"]
         args = {k: f"(None if {n} is ABSENT else {n})" for k, n in names.items()}
         if s["unit"]["cls"] == "pure":
             k = f"{path}#out"
@@ -179,7 +262,7 @@ def residual(engine: Engine, observed: list[str]):
     data = {"INIT": init,
             "READERS": {a: [(p, op) for (p, op, _c) in rs] for a, rs in readers.items()},
             "CFG": {p: f.sites[p]["pane"]["config"] for p in order
-                    if f.sites[p]["unit"]["cls"] == "pure" and f.sites[p]["unit"]["body"]["op"] == "core.const"},
+                    if f.sites[p]["unit"]["cls"] == "pure" and f.sites[p]["unit"]["body"].get("op") == "core.const"},
             "ROUTES": routes}
     return "\n".join(L), data
 

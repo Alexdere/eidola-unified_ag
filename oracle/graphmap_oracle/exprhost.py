@@ -331,7 +331,7 @@ def resolve_expr_unit(unit: dict, units: dict[str, dict]) -> dict:
         elif len(ins) == 0:
             data = None
         else:
-            if not inp:
+            if any(p["name"] not in inp for p in ins):
                 return {}
             data = inp
         val = evaluate_expr(ast, data, units)

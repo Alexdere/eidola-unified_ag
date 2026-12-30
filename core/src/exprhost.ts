@@ -432,7 +432,7 @@ export class ExprHost implements ExecutionPort {
         } else if (ins.length === 0) {
           data = null;
         } else {
-          if (Object.keys(inp).length === 0) return {};
+          if (ins.some((p) => !Object.prototype.hasOwnProperty.call(inp, p.name))) return {};
           data = inp;
         }
         const { value } = evaluateExpr(ast, data);
