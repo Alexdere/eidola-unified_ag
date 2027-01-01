@@ -6,7 +6,7 @@ Units are boundaries with an interior; any graph of units, given a boundary, is 
 
 ![Eidola v4_ag — Wave Superposition Visual Explainer, View Instances, Image Panes & Live scene/1 Oscilloscope](docs/assets/eidola-v4-ag-wave-lab.png)
 
-> **Status:** Active unified monorepo (`main`, versioned via folders under [`versions/`](versions/)). Latest snapshot: **[`versions/v0.6-base_ag/`](versions/v0.6-base_ag/)** — featuring unprefilled **Standalone `Eidola Base`** ([`eidola-base_ag.html`](eidola-base_ag.html)), cross-core `council-expr/1` formulas, self-booting offline **Bazaar `.eidola-recipe.html` chips**, Hermione implicit reinforcement, and the full exploratory [`eidola-home-v4_ag.html`](eidola-home-v4_ag.html). License selection pending ([`LICENSE-PENDING.md`](LICENSE-PENDING.md) · [`ADR-0009`](docs/adr/0009-license.md)).
+> **Status:** Active unified monorepo (`main`, versioned via folders under [`versions/`](versions/)). Latest snapshot: **[`versions/v0.6-base_ag/`](versions/v0.6-base_ag/)** — featuring unprefilled **Standalone `Eidola Base`** ([`eidola-base_ag.html`](eidola-base_ag.html)), cross-core `council-expr/1` formulas, self-booting offline **Bazaar `.eidola-recipe.html` chips**, Hermione implicit reinforcement, and the full exploratory [`eidola-home-v4_ag.html`](eidola-home-v4_ag.html). Dual-licensed under **`AGPL-3.0-or-later`** ([`LICENSE`](LICENSE) · [`COMMERCIAL_LICENSE.md`](COMMERCIAL_LICENSE.md) · [`ADR-0009`](docs/adr/0009-license.md)).
 
 ---
 
@@ -159,3 +159,12 @@ New iterations are stored as self-contained folders directly on `main` (no extra
 - [`docs/1-laws/eight-laws-introduction.md`](docs/1-laws/eight-laws-introduction.md) — plain-language introduction to the Eight Laws
 - [`docs/5-foundations/formal-foundations.md`](docs/5-foundations/formal-foundations.md) — formal algebra, frame holonomy, and proofs
 - [`docs/EXPRESSION-LANGUAGE.md`](docs/EXPRESSION-LANGUAGE.md) — `council-expr/1` capability-free pure AST spec
+
+---
+
+## License, Citation & Provenance
+- **Dual License:** Free and open-source under **GNU `AGPL-3.0-or-later`** ([`LICENSE`](LICENSE)) — derivatives and network-accessible services must remain open and preserve [`NOTICE`](NOTICE). For closed-source / proprietary commercial integration, see [`COMMERCIAL_LICENSE.md`](COMMERCIAL_LICENSE.md) ([`ADR-0009`](docs/adr/0009-license.md)).
+- **Citation & DOI:** Click GitHub's *"Cite this repository"* button ([`CITATION.cff`](CITATION.cff)). Archival Zenodo metadata lives in [`.zenodo.json`](.zenodo.json).
+- **Cryptographic Provenance:** [`PROVENANCE_MANIFEST.json`](PROVENANCE_MANIFEST.json) anchors every file under Eidola's canonical `CVE/1` SHA-256 root (`content_cve1_root`). Tag pushes (`v*`) automatically run [`.github/workflows/provenance-release.yml`](.github/workflows/provenance-release.yml) to verify the manifest and attach `SHA256SUMS.txt`, RFC-3161 FreeTSA `.tsr`, and OpenTimestamps `.ots` proofs to the GitHub Release.
+- **Portable Kit:** [`tools/provenance_kit/`](tools/provenance_kit/README.md) provides `stamp_repo.mjs` (`--init` / `--verify`) and `batch_github_provenance.mjs` (`--audit` / `--apply`).
+

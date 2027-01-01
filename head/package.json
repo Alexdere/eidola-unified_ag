@@ -1,6 +1,7 @@
 {
   "name": "@eidola/base",
   "version": "0.1.0-alpha.0",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "private": true,
   "scripts": {

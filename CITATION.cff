@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+title: "Eidola Unified (_ag): Content-Addressed Spatial Computing & Dataflow Kernel"
+message: "If you use, benchmark, or build upon Eidola Unified, please cite it using the metadata below."
+type: software
+# Entity-style author validates cleanly on GitHub CFF 1.2.0.
+authors:
+  - name: "Alexdere"
+    alias: "Alexdere"
+    website: "https://github.com/Alexdere"
+repository-code: "https://github.com/Alexdere/eidola-unified_ag"
+url: "https://github.com/Alexdere/eidola-unified_ag"
+license: "AGPL-3.0-or-later"
+version: "0.6.1"
+date-released: "2027-01-01"
+# After enabling Zenodo and publishing a GitHub Release, uncomment and fill:
+# doi: "10.5281/zenodo.XXXXXXX"
+keywords:
+  - eidola
+  - spatial-computing
+  - content-addressed
+  - merkle-dag
+  - cve1
+  - dataflow-kernel
+  - capability-seams
+  - hermione-memory
+  - mcp
+  - provenance
+abstract: >-
+  Local-first, content-addressed spatial computing and dataflow kernel with
+  declared capability seams, CVE/1 canonical hashing, gauge-invariant views
+  (Laws 1-8), self-booting Bazaar recipes, MCP bridge, and two-tier Hermione
+  + NTDB associative memory. Dual-licensed under GNU AGPL-3.0-or-later with a
+  separate commercial license option and deterministic CVE/1 provenance
+  manifesting.

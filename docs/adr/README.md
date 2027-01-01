@@ -13,5 +13,5 @@ changes a hash, a sigma, or what a workspace may contain gets a record here firs
 | [0006](0006-public-name-and-api.md) | Public name and API surface | Done (alpha-0.1) |
 | [0007](0007-frozen-vectors-and-metamorphic-grading.md) | Frozen vectors, metamorphic grading | Done (alpha-0.1) |
 | [0008](0008-alpha-code-policy.md) | Alpha code policy: run your own code | Decided (alpha-0.1) |
-| [0009](0009-license.md) | License | OPEN — owner's decision |
+| [0009](0009-license.md) | License | Decided (`AGPL-3.0-or-later` dual-licensed) |
 | [0010](0010-suites-over-the-head.md) | Suites live in the head's room: content, runtime, surface | Decided for the alpha head |

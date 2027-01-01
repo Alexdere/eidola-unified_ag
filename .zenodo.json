@@ -1,0 +1,32 @@
+{
+  "title": "Eidola Unified (_ag): Content-Addressed Spatial Computing & Dataflow Kernel",
+  "upload_type": "software",
+  "description": "Local-first, content-addressed spatial computing and dataflow kernel with declared capability seams, CVE/1 canonical hashing, gauge-invariant views (Laws 1-8), self-booting Bazaar recipes, MCP bridge, and two-tier Hermione + NTDB associative memory. Dual-licensed: free under GNU AGPL-3.0-or-later (LICENSE); separate commercial license available per COMMERCIAL_LICENSE.md.",
+  "creators": [
+    {
+      "name": "Alexdere"
+    }
+  ],
+  "license": "AGPL-3.0-or-later",
+  "access_right": "open",
+  "keywords": [
+    "eidola",
+    "spatial-computing",
+    "content-addressed",
+    "merkle-dag",
+    "cve1",
+    "dataflow-kernel",
+    "capability-seams",
+    "hermione-memory",
+    "mcp",
+    "provenance"
+  ],
+  "related_identifiers": [
+    {
+      "scheme": "url",
+      "identifier": "https://github.com/Alexdere/eidola-unified_ag",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    }
+  ]
+}

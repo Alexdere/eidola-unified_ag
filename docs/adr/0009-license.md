@@ -1,15 +1,17 @@
 # ADR-0009 · License
 
-**Status:** OPEN — owner's decision
+**Status:** ACCEPTED — GNU AGPL-3.0-or-later (Dual-Licensed)
 
 ## Context
-The tree carries no license. Without one, nobody else may legally use, copy or modify it, which
-makes an *open* alpha impossible.
+Previously the tree carried no license (`LICENSE-PENDING.md`), which blocked open use, copying, and modification.
 
 ## Decision
-Not decided here. Common choices for an open core + spec: Apache-2.0 (patent grant) or MIT for
-code; CC-BY-4.0 for spec text. The company/foundation split (docs/5-foundations) may want the
-spec and core permissive and suites free to differ.
+Adopt a **dual-licensing and cryptographic provenance stack**:
+- **Open-source & non-commercial default:** Verbatim **GNU Affero General Public License, Version 3 or later** (`AGPL-3.0-or-later`) in [`LICENSE`](../../LICENSE), preserving strong copyleft including network/SaaS use and requiring intact attribution via [`NOTICE`](../../NOTICE).
+- **Commercial / proprietary option:** Separate commercial license policy documented in [`COMMERCIAL_LICENSE.md`](../../COMMERCIAL_LICENSE.md) for organizations needing closed-source or proprietary integration.
+- **Citation & verifiable priority:** [`CITATION.cff`](../../CITATION.cff), [`.zenodo.json`](../../.zenodo.json), deterministic `CVE/1` [`PROVENANCE_MANIFEST.json`](../../PROVENANCE_MANIFEST.json), portable [`tools/provenance_kit/`](../../tools/provenance_kit/), and [`.github/workflows/provenance-release.yml`](../../.github/workflows/provenance-release.yml).
 
 ## Consequences
-Pick one, add LICENSE at the root, and add a `license` field to every package.json.
+- `LICENSE-PENDING.md` removed.
+- `"license": "AGPL-3.0-or-later"` added to `core/package.json` and `head/package.json`.
+- GitHub, npm, and Zenodo recognize `AGPL-3.0` cleanly.
