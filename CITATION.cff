@@ -12,8 +12,7 @@ url: "https://github.com/Alexdere/eidola-unified_ag"
 license: "AGPL-3.0-or-later"
 version: "0.6.1"
 date-released: "2027-01-01"
-# After enabling Zenodo and publishing a GitHub Release, uncomment and fill:
-# doi: "10.5281/zenodo.XXXXXXX"
+doi: "10.5281/zenodo.25868370"
 keywords:
   - eidola
   - spatial-computing

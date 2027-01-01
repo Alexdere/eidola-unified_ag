@@ -7,19 +7,25 @@
     "license": "AGPL-3.0-or-later",
     "version": "0.6.1",
     "repository_url": "https://github.com/Alexdere/eidola-unified_ag",
-    "doi": null
+    "doi": "10.5281/zenodo.25868370"
   },
   "git": {
     "remote_url": "https://github.com/Alexdere/eidola-unified_ag.git",
     "branch": "main",
-    "parent_commit": "84f30797a1f99cb37358698791f3dcec715643ca",
-    "milestone_tags": []
+    "parent_commit": "726695dcbddf1fff71122b624f5735f3cd0de746",
+    "milestone_tags": [
+      {
+        "tag": "v0.6.1",
+        "commit": "d6cd7db61b072d3a2b400e2c9f1c5a0aaaa6d46a",
+        "date": "2027-01-01T13:56:51Z"
+      }
+    ]
   },
   "summary": {
-    "file_count": 340,
-    "total_bytes": 19679662
+    "file_count": 341,
+    "total_bytes": 19684062
   },
-  "content_cve1_root": "b32207cac3dbe01e3abb69540728c90b36a4afb90901b27cb1f4312f87ab2b9b",
+  "content_cve1_root": "ef8cabc8ceaaa836e09e48875e6ff1a26b753b41fa09d83332aa6f80ccd7d15d",
   "note": "content_cve1_root is a pure deterministic function of the sorted `files` inventory (excluding PROVENANCE_MANIFEST.json and detached timestamp proofs). Committing this manifest never invalidates the root.",
   "files": [
     {
@@ -44,13 +50,18 @@
     },
     {
       "path": "CITATION.cff",
-      "bytes": 1261,
-      "sha256": "b62bcfe87a8dd076cea239c17c1f38d4252de5028ddb9312d7c891cfe34944fa"
+      "bytes": 1183,
+      "sha256": "e2df74871d81c0e3398865738d125300a7ff783dea1a527e958e0120977ccee5"
     },
     {
       "path": "COMMERCIAL_LICENSE.md",
       "bytes": 1495,
       "sha256": "023370990c6ac6202ed951ad430559c04616d730c1b623193a0ec8e739f50e2d"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "bytes": 1603,
+      "sha256": "b27464520193ff84d19a0816dc8925fb8ded791a8a0e419c607272214d5566f4"
     },
     {
       "path": "EIDOLA-UNIFIED-ARCHITECTURE_ag.md",
@@ -69,8 +80,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 14637,
-      "sha256": "39a6089455cff09ae03f0c88596ca5f9c0d3493c2fa52c4f1ac1344807eb7830"
+      "bytes": 14973,
+      "sha256": "2b3a24f30456806f71fc786db0f1d3387945ff2b1284f77b83f042291eec8155"
     },
     {
       "path": "STATUS.md",
@@ -1664,13 +1675,13 @@
     },
     {
       "path": "tools/provenance_kit/README.md",
-      "bytes": 4744,
-      "sha256": "f31518b7e9d587ef9ad0cdbdef6a8e29aba714380e47d15d7f0da9881e05dc46"
+      "bytes": 4973,
+      "sha256": "9c0e2953dc45cb46a4d63ef67bea7ba194d0e41780e4451ebc8ba27a9d0ec4ef"
     },
     {
       "path": "tools/provenance_kit/batch_github_provenance.mjs",
-      "bytes": 10305,
-      "sha256": "5fdffc017ce32d9136be1951da30eea645db1fba504d7a6d0a0004f4ea227ed7"
+      "bytes": 11009,
+      "sha256": "57c2340ee4ac771b594af7a90cda7d904ef31ab516f5b426e72af62433a1786b"
     },
     {
       "path": "tools/provenance_kit/cve1_hash.mjs",
@@ -1679,8 +1690,8 @@
     },
     {
       "path": "tools/provenance_kit/stamp_repo.mjs",
-      "bytes": 20100,
-      "sha256": "4806358070732d7ce7cf093725b399e9b73678590311fce52ec70714d3f2e1a6"
+      "bytes": 21706,
+      "sha256": "712bfb5f1e1e68af628c00cc0e58354d191c0ed9e5401c956625e9cec72c158b"
     },
     {
       "path": "versions/v0.6-base_ag/README.md",

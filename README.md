@@ -1,5 +1,8 @@
 # Eidola Unified (`_ag`)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25868370.svg)](https://doi.org/10.5281/zenodo.25868370)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](./LICENSE)
+
 **A local-first, content-addressed spatial computing and dataflow kernel with declared capability seams, gauge-invariant views, and non-neural associative memory.**
 
 Units are boundaries with an interior; any graph of units, given a boundary, is a unit; two things are the same thing exactly when they are built the same way. Everything a unit may touch is declared on its seam, new information enters only through declared sources, and nothing runs unless someone downstream is looking.
@@ -163,8 +166,8 @@ New iterations are stored as self-contained folders directly on `main` (no extra
 ---
 
 ## License, Citation & Provenance
-- **Dual License:** Free and open-source under **GNU `AGPL-3.0-or-later`** ([`LICENSE`](LICENSE)) — derivatives and network-accessible services must remain open and preserve [`NOTICE`](NOTICE). For closed-source / proprietary commercial integration, see [`COMMERCIAL_LICENSE.md`](COMMERCIAL_LICENSE.md) ([`ADR-0009`](docs/adr/0009-license.md)).
-- **Citation & DOI:** Click GitHub's *"Cite this repository"* button ([`CITATION.cff`](CITATION.cff)). Archival Zenodo metadata lives in [`.zenodo.json`](.zenodo.json).
+- **Dual License:** Free and open-source under **GNU `AGPL-3.0-or-later`** ([`LICENSE`](LICENSE)) — derivatives and network-accessible services must remain open and preserve [`NOTICE`](NOTICE). For closed-source / proprietary commercial integration, see [`COMMERCIAL_LICENSE.md`](COMMERCIAL_LICENSE.md) ([`ADR-0009`](docs/adr/0009-license.md)). Contributors grant dual-licensing rights per [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- **Citation & DOI:** Click GitHub's *"Cite this repository"* button ([`CITATION.cff`](CITATION.cff)). Concept DOI: [`10.5281/zenodo.25868370`](https://doi.org/10.5281/zenodo.25868370) ([`.zenodo.json`](.zenodo.json)).
 - **Cryptographic Provenance:** [`PROVENANCE_MANIFEST.json`](PROVENANCE_MANIFEST.json) anchors every file under Eidola's canonical `CVE/1` SHA-256 root (`content_cve1_root`). Tag pushes (`v*`) automatically run [`.github/workflows/provenance-release.yml`](.github/workflows/provenance-release.yml) to verify the manifest and attach `SHA256SUMS.txt`, RFC-3161 FreeTSA `.tsr`, and OpenTimestamps `.ots` proofs to the GitHub Release.
-- **Portable Kit:** [`tools/provenance_kit/`](tools/provenance_kit/README.md) provides `stamp_repo.mjs` (`--init` / `--verify`) and `batch_github_provenance.mjs` (`--audit` / `--apply`).
+- **Portable Kit:** [`tools/provenance_kit/`](tools/provenance_kit/README.md) provides `stamp_repo.mjs` (`--init` / `--verify`) and `batch_github_provenance.mjs` (`--audit` / `--apply --tag`).
 
